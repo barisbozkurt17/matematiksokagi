@@ -1,0 +1,3101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="3B Geometrik Cisimler ve Açınımlar | Matematik Sokağı">
+    <meta property="og:description" content="Küp, dikdörtgenler prizması, kare prizma ve üçgen prizmanın 25 farklı açınımını 3 boyutlu inceleyin, yüz kesip yeni açınımlar oluşturun.">
+    <meta property="og:image" content="https://www.matematiksokagi.com.tr/favicon.png">
+    <meta property="og:url" content="https://www.matematiksokagi.com.tr/3d-acilinimlar.html">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3B Geometrik Cisimler ve Açınımlar | Matematik Sokağı</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-app: #f8fafc;
+            --bg-canvas: #f1f5f9;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07);
+            --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.09);
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-main);
+            user-select: none;
+        }
+
+        /* ANA YERLEŞİM */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ÜST ÇUBUK (Matematik Sokağı Alt Sayfa Tasarımı) */
+        .topbar {
+            height: 64px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            gap: 12px;
+            z-index: 30;
+        }
+
+        @media (min-width: 640px) {
+            .topbar {
+                padding: 0 24px;
+            }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .header-divider {
+            width: 1px;
+            height: 20px;
+            background: #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .page-identity {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .page-badge-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 12px;
+            background: #eef2ff;
+            color: #4f46e5;
+            border: 1px solid rgba(199, 210, 254, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .page-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .page-sub {
+            font-size: 10.5px;
+            color: #64748b;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .shape-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 2px 4px;
+            min-width: 0;
+        }
+        .shape-tabs::-webkit-scrollbar { display: none; }
+
+        .shape-tab {
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text-sub);
+            padding: 7px 12px;
+            border-radius: 99px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: all 0.16s ease;
+        }
+
+        .shape-tab:hover {
+            background: #eef2ff;
+            border-color: #bfdbfe;
+            color: var(--accent);
+        }
+
+        .shape-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+        }
+
+        .shape-tab .count-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 99px;
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+        }
+
+        .shape-tab.active .count-badge {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        /* SAĞ TARAF: MATEMATİK SOKAĞI LOGOSU */
+        .header-right {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .ms-brand-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            border-radius: 16px;
+            text-decoration: none;
+            transition: background 0.16s ease;
+        }
+
+        .ms-brand-link:hover {
+            background: #f8fafc;
+        }
+
+        .ms-brand-text {
+            text-align: right;
+        }
+
+        .ms-brand-name {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+            transition: color 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .ms-brand-link:hover .ms-brand-name {
+            color: #4f46e5;
+        }
+
+        .ms-brand-author {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            color: #94a3b8;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .ms-brand-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            transition: transform 0.16s ease;
+            flex-shrink: 0;
+        }
+
+        .ms-brand-link:hover .ms-brand-logo {
+            transform: scale(1.05);
+        }
+
+        /* 3B SAHNE SAĞ ÜST YÜZEN KAMERA ÇUBUĞU VE DÖNÜŞ BUTONU */
+        .stage-top-right {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .cam-floating-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-preset {
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-sub);
+            padding: 6px 11px;
+            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .btn-preset:hover {
+            background: #f1f5f9;
+            border-color: var(--border);
+            color: var(--text-main);
+        }
+
+        /* ANA GÖVDE */
+        .main-body {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            position: relative;
+        }
+
+        /* SOL PANEL: AÇINIM KARTLARI */
+        .sidebar-left {
+            width: 248px;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            z-index: 10;
+        }
+
+        .panel-header {
+            padding: 12px 14px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .panel-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .net-grid {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            align-content: start;
+        }
+
+        .net-card {
+            border: 1.5px solid var(--border);
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 8px 6px 7px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .net-card:hover {
+            border-color: #93c5fd;
+            background: #f8fafc;
+            transform: translateY(-1px);
+        }
+
+        .net-card.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .net-svg-wrap {
+            width: 100%;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .net-card-name {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        /* ORTA 3B SAHNE */
+        .stage-wrap {
+            flex: 1;
+            position: relative;
+            background: var(--bg-canvas);
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* SOL ÜST BİLGİ VE TABAN KARTI */
+        .overlay-info {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 15;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 11px 13px;
+            width: 244px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .overlay-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .overlay-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 1px;
+        }
+
+        .custom-net-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+
+        .base-box {
+            margin-top: 9px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .base-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .base-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .base-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(15, 23, 42, 0.25);
+            flex-shrink: 0;
+        }
+
+        .btn-reset-base {
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-reset-base:hover {
+            background: #dbeafe;
+        }
+
+        .base-hint {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 3px;
+            line-height: 1.3;
+        }
+
+        /* KES & TAŞI ARAÇ ÇUBUĞU */
+        .cut-toolbar {
+            margin-top: 9px;
+            padding-top: 9px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .btn-cut-mode {
+            width: 100%;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-cut-mode:hover {
+            border-color: #f59e0b;
+            background: #fffbeb;
+            color: #b45309;
+        }
+
+        .btn-cut-mode.active {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            border-color: #ea580c;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+        }
+
+        .btn-cut-sub {
+            flex: 1;
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: #334155;
+            padding: 6px 8px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .btn-cut-sub:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .btn-cut-sub:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* KES & TAŞI YÖNLENDİRME ÇUBUĞU */
+        .cut-banner {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            background: rgba(255, 251, 235, 0.96);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid #f59e0b;
+            color: #92400e;
+            padding: 7px 14px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: var(--shadow-md);
+            max-width: calc(100% - 280px);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* DÖNÜYOR PILL */
+        .spin-pill {
+            border: 1px solid #bfdbfe;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            color: var(--accent);
+            padding: 7px 13px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .spin-pill.show {
+            display: inline-flex;
+        }
+
+        /* TOAST BİLDİRİM */
+        .toast {
+            position: absolute;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            z-index: 25;
+            background: rgba(15, 23, 42, 0.90);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ALT KATLAMA KONTROL ÇUBUĞU */
+        .fold-bar {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 18;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 10px 14px;
+            width: min(560px, calc(100% - 24px));
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .fold-bar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
+        }
+
+        .fold-status-badge {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .fold-controls-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-fold {
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .btn-fold:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-fold-primary {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .btn-fold-primary:hover {
+            background: #1e293b;
+        }
+
+        .btn-play {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            border: none;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.30);
+        }
+
+        .btn-play:hover {
+            background: var(--accent-hover);
+        }
+
+        .fold-slider {
+            flex: 1;
+            accent-color: var(--accent);
+            height: 6px;
+            cursor: pointer;
+        }
+
+        /* SAĞ PANEL: KENAR EŞLEŞTİRME VE AYARLAR */
+        .sidebar-right {
+            width: 282px;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            z-index: 10;
+        }
+
+        .right-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .note-card {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 10px 11px;
+        }
+
+        .note-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .note-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #92400e;
+        }
+
+        .note-badge {
+            background: #f59e0b;
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 5px;
+        }
+
+        .note-desc {
+            font-size: 10.5px;
+            color: #92400e;
+            margin-top: 5px;
+            line-height: 1.35;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .stat-val {
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .section-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .btn-link {
+            border: none;
+            background: none;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+        .section-hint {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+            line-height: 1.3;
+        }
+
+        .length-groups {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .len-chip {
+            border: 1px solid var(--border-strong);
+            background: #f8fafc;
+            color: var(--text-sub);
+            padding: 4px 9px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .len-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .len-chip.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .edge-pairs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .edge-pill {
+            border: 1.5px solid var(--border);
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .edge-pill:hover {
+            border-color: var(--border-strong);
+            background: #f8fafc;
+        }
+
+        .edge-pill.selected {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .edge-pill-left {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .edge-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .edge-len {
+            font-size: 10px;
+            font-weight: 700;
+            opacity: 0.72;
+        }
+
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .setting-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* HATA SINIRI */
+        .error-overlay {
+            position: fixed;
+            inset: 16px;
+            z-index: 9999;
+            background: #ffffff;
+            border: 2px solid #ef4444;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .error-overlay h2 {
+            color: #dc2626;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .error-overlay pre {
+            font-size: 12px;
+            color: #475569;
+            background: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 8px;
+            max-width: 100%;
+            overflow: auto;
+        }
+
+        /* MOBİL VE TABLET UYUMU */
+        @media (max-width: 960px) {
+            .sidebar-left { width: 196px; }
+            .sidebar-right { width: 242px; }
+            .page-sub { display: none; }
+        }
+
+        @media (max-width: 720px) {
+            .main-body { flex-direction: column; }
+            .sidebar-left {
+                width: 100%;
+                height: 108px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .panel-header { display: none; }
+            .net-grid {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 8px;
+            }
+            .net-card { min-width: 92px; }
+            .sidebar-right {
+                width: 100%;
+                height: 185px;
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+            .overlay-info { width: 205px; padding: 8px 10px; }
+            .back-btn span,
+            .ms-brand-text { display: none; }
+            .btn-preset { padding: 5px 8px; font-size: 10.5px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- ÜST ÇUBUK (Matematik Sokağı Alt Sayfa Header) -->
+        <header class="topbar">
+            <!-- Sol Taraf -->
+            <div class="header-left">
+                <a href="index.html" class="back-btn" title="Ana Sayfaya Dön">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12 19-7-7 7-7"/>
+                        <path d="M19 12H5"/>
+                    </svg>
+                    <span>Ana Sayfa</span>
+                </a>
+
+                <div class="header-divider"></div>
+
+                <div class="page-identity">
+                    <div class="page-badge-icon" aria-hidden="true">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                            <path d="m3.3 7 8.7 5 8.7-5"/>
+                            <path d="M12 22V12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="page-title">3B Geometrik Açınımlar</div>
+                        <div class="page-sub">4 Cisim • 25 Geçerli Açınım</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orta: 4 Cisim Sekmeleri -->
+            <nav id="shape-tabs" class="shape-tabs"></nav>
+
+            <!-- Sağ Taraf: Matematik Sokağı Logosu -->
+            <div class="header-right">
+                <a href="index.html" class="ms-brand-link">
+                    <div class="ms-brand-text">
+                        <span class="ms-brand-name">Matematik Sokağı</span>
+                        <span class="ms-brand-author">Barış Bozkurt</span>
+                    </div>
+                    <img
+                        src="favicon.png"
+                        alt="Matematik Sokağı Logo"
+                        class="ms-brand-logo"
+                        onerror="if(!this.dataset.triedRemote){this.dataset.triedRemote='1';this.src='https://www.matematiksokagi.com.tr/favicon.png';}else{this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%234f46e5%22/%3E%3Ctext x=%2232%22 y=%2239%22 text-anchor=%22middle%22 fill=%22%23ffffff%22 font-family=%22Arial,sans-serif%22 font-size=%2224%22 font-weight=%22800%22%3EMS%3C/text%3E%3C/svg%3E';}"
+                    >
+                </a>
+            </div>
+        </header>
+
+        <!-- ANA GÖVDE -->
+        <div class="main-body">
+            <!-- SOL PANEL -->
+            <aside class="sidebar-left">
+                <div class="panel-header">
+                    <div id="left-panel-title" class="panel-title">Küp (11)</div>
+                    <div class="panel-sub">Bir açınım kartına tıklayın</div>
+                </div>
+                <div id="net-grid" class="net-grid"></div>
+            </aside>
+
+            <!-- ORTA 3B SAHNE -->
+            <main class="stage-wrap">
+                <div id="canvas-container"></div>
+
+                <!-- Sol Üst Bilgi, Taban ve Kes & Taşı Kartı -->
+                <div class="overlay-info">
+                    <div id="active-title" class="overlay-title">Küp</div>
+                    <div id="active-subtitle" class="overlay-sub">1. 1-4-1 (Artı / Haç)</div>
+                    <div id="custom-net-badge" class="custom-net-badge hidden">✂️ Özel Açınım (0 hamle)</div>
+
+                    <div class="base-box">
+                        <div class="base-row">
+                            <div class="base-pill">
+                                <span id="base-color-dot" class="base-dot" style="background:#bbf7d0;"></span>
+                                <span id="base-face-label">Sabit Taban: Yüz #1</span>
+                            </div>
+                            <button id="btn-reset-base" class="btn-reset-base hidden">Varsayılan Taban</button>
+                        </div>
+                        <div class="base-hint">Başka bir yüzü taban yapmak için üzerine tıklayın</div>
+                    </div>
+
+                    <div class="cut-toolbar">
+                        <button id="btn-cut-mode" class="btn-cut-mode">✂️ Yüz Kes &amp; Taşı</button>
+                        <button id="btn-cut-undo" class="btn-cut-sub" disabled>↩️ Geri Al</button>
+                        <button id="btn-cut-reset" class="btn-cut-sub" disabled>↺ Orijinale Dön</button>
+                    </div>
+                </div>
+
+                <!-- Kes & Taşı Yönlendirme Çubuğu -->
+                <div id="cut-banner" class="cut-banner hidden">
+                    <span id="cut-banner-text">Kesmek istediğiniz yüze tıklayın. Ara yüze tıklarsanız bağlı kol birlikte taşınır.</span>
+                </div>
+
+                <!-- Sağ Üst Yüzen Kamera Kontrolleri ve Sürekli Dönme Durdurma Butonu -->
+                <div class="stage-top-right">
+                    <div class="cam-floating-bar">
+                        <button class="btn-preset" id="btn-cam-iso">3B İzometrik</button>
+                        <button class="btn-preset" id="btn-cam-top">Üstten 2B</button>
+                        <button class="btn-preset" id="btn-cam-reset">Kamerayı Sıfırla</button>
+                    </div>
+                    <button id="spin-pill" class="spin-pill">⟳ Dönüyor • Durdur</button>
+                </div>
+
+                <!-- Bildirim Toast -->
+                <div id="toast" class="toast"></div>
+
+                <!-- Alt Katlama Kontrol Çubuğu -->
+                <div class="fold-bar">
+                    <div class="fold-bar-top">
+                        <span>KATLAMA KONTROLÜ</span>
+                        <span id="fold-status-badge" class="fold-status-badge">%0 (Açık)</span>
+                    </div>
+                    <div class="fold-controls-row">
+                        <button id="btn-fold-open" class="btn-fold">Tam Aç</button>
+                        <button id="btn-fold-play" class="btn-play" title="Oynat / Duraklat">▶</button>
+                        <input id="fold-slider" class="fold-slider" type="range" min="0" max="100" value="0" step="0.5">
+                        <button id="btn-fold-close" class="btn-fold btn-fold-primary">Tam Kapat</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- SAĞ PANEL -->
+            <aside class="sidebar-right">
+                <div class="panel-header">
+                    <div class="panel-title">Kenar Eşleştirme ve Ayarlar</div>
+                </div>
+                <div class="right-scroll">
+                    <div class="note-card">
+                        <div class="note-top">
+                            <div class="note-title">
+                                <span class="note-badge">NOT</span>
+                                <span>Karşılıklı Yüzler Aynı Renk</span>
+                            </div>
+                            <input type="checkbox" id="chk-opposite-colors" checked>
+                        </div>
+                        <div class="note-desc">
+                            Aynı renkli yüzeyler birbirine eşittir ve açınım kapatıldığında bu yüzeyler <strong>karşılıklı</strong> konumlanır.
+                        </div>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-label">YÜZ</div>
+                            <div id="stat-faces" class="stat-val" style="color:#2563eb;">6</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">AYRIT</div>
+                            <div id="stat-edges" class="stat-val" style="color:#059669;">12</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">KÖŞE</div>
+                            <div id="stat-verts" class="stat-val" style="color:#d97706;">8</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="section-head">
+                            <span class="section-title">BİRLEŞEN KENAR ÇİFTLERİ</span>
+                            <button id="btn-clear-edges" class="btn-link">Tümünü Göster</button>
+                        </div>
+                        <div class="section-hint">Birden fazla çift seçebilir veya aynı boydaki kenarları tek tıkla işaretleyebilirsiniz.</div>
+
+                        <div class="section-title" style="margin-bottom:5px;">AYNI BOYDA OLANLAR</div>
+                        <div id="length-groups" class="length-groups"></div>
+
+                        <div id="edge-pairs-grid" class="edge-pairs-grid"></div>
+                    </div>
+
+                    <div class="settings-list">
+                        <div class="section-title">GÖRÜNÜM AYARLARI</div>
+                        <label class="setting-row">
+                            <span>Kenar Etiketleri (A, A'...)</span>
+                            <input type="checkbox" id="chk-edge-labels">
+                        </label>
+                        <label class="setting-row">
+                            <span>Kılavuz Yaylar</span>
+                            <input type="checkbox" id="chk-guide-arcs" checked>
+                        </label>
+                        <label class="setting-row">
+                            <span>Şeffaf Yüzler (İçi Görünsün)</span>
+                            <input type="checkbox" id="chk-transparent">
+                        </label>
+                        <label class="setting-row">
+                            <span>Taban Etiketi (TABAN)</span>
+                            <input type="checkbox" id="chk-base-label" checked>
+                        </label>
+                        <label class="setting-row">
+                            <span>Yüze Tıklayarak Taban Seç</span>
+                            <input type="checkbox" id="chk-click-base" checked>
+                        </label>
+                        <label class="setting-row">
+                            <span>Hızlı Çevirince Sürekli Dön</span>
+                            <input type="checkbox" id="chk-flick-spin" checked>
+                        </label>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div id="error-overlay" class="error-overlay hidden">
+        <h2>Uygulama Başlatılamadı</h2>
+        <pre id="error-message"></pre>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                if (typeof THREE === 'undefined') {
+                    throw new Error('Three.js kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+                }
+
+                // =====================================================================
+                // 1. SABİTLER VE RENK PALETLERİ
+                // =====================================================================
+                const EPS = 1e-4;
+                const EDGE_COLORS = [
+                    '#ef4444', '#2563eb', '#10b981', '#f59e0b',
+                    '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316'
+                ];
+                const OPPOSITE_PALETTE = [
+                    '#bae6fd', // Pastel Mavi
+                    '#fef08a', // Pastel Sarı
+                    '#fbcfe8', // Pastel Pembe
+                    '#bbf7d0', // Pastel Yeşil
+                    '#ddd6fe', // Pastel Lila
+                    '#fed7aa'  // Pastel Turuncu
+                ];
+                const DISTINCT_PALETTE = [
+                    '#bae6fd', '#fef08a', '#fbcfe8', '#bbf7d0', '#ddd6fe', '#fed7aa'
+                ];
+
+                // =====================================================================
+                // 2. 2B GEOMETRİ YARDIMCILARI
+                // =====================================================================
+                function dist2D(a, b) {
+                    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+                }
+
+                function polyCentroid2D(verts) {
+                    let sx = 0, sz = 0;
+                    for (const v of verts) { sx += v[0]; sz += v[1]; }
+                    return [sx / verts.length, sz / verts.length];
+                }
+
+                function signedArea2D(verts) {
+                    let area = 0;
+                    for (let i = 0; i < verts.length; i++) {
+                        const [x1, z1] = verts[i];
+                        const [x2, z2] = verts[(i + 1) % verts.length];
+                        area += x1 * z2 - x2 * z1;
+                    }
+                    return area * 0.5;
+                }
+
+                function ensureConsistentWinding(polys) {
+                    return polys.map(p => {
+                        const verts = p.verts2D.map(v => [v[0], v[1]]);
+                        if (signedArea2D(verts) < 0) verts.reverse();
+                        return { verts2D: verts };
+                    });
+                }
+
+                function clonePolys(polys) {
+                    return polys.map(p => ({ verts2D: p.verts2D.map(v => [v[0], v[1]]) }));
+                }
+
+                function rect2D(x, z, w, h) {
+                    return { verts2D: [[x, z], [x + w, z], [x + w, z + h], [x, z + h]] };
+                }
+
+                function gridNet(cells, s = 2) {
+                    return cells.map(([c, r]) => rect2D(c * s, r * s, s, s));
+                }
+
+                function boxNet(W, H, L, type) {
+                    if (type === 'cross') {
+                        return [
+                            rect2D(-W, 0, W, L),
+                            rect2D(0, 0, H, L),
+                            rect2D(H, 0, W, L),
+                            rect2D(H + W, 0, H, L),
+                            rect2D(0, -W, H, W),
+                            rect2D(0, L, H, W)
+                        ];
+                    }
+                    if (type === 'L') {
+                        return [
+                            rect2D(-W, 0, W, L),
+                            rect2D(0, 0, H, L),
+                            rect2D(H, 0, W, L),
+                            rect2D(H, L, W, H),
+                            rect2D(H + W, L, L, H),
+                            rect2D(H + W + L, L, W, H)
+                        ];
+                    }
+                    if (type === 'endcap') {
+                        return [
+                            rect2D(-W, 0, W, L),
+                            rect2D(0, 0, H, L),
+                            rect2D(H, 0, W, L),
+                            rect2D(H + W, 0, H, L),
+                            rect2D(H + W, -W, H, W),
+                            rect2D(H + W, L, H, W)
+                        ];
+                    }
+                    if (type === 'T') {
+                        return [
+                            rect2D(-W, 0, W, L),
+                            rect2D(0, 0, H, L),
+                            rect2D(H, 0, W, L),
+                            rect2D(H + W, 0, H, L),
+                            rect2D(-W, -H, W, H),
+                            rect2D(-W, L, W, H)
+                        ];
+                    }
+                    // Z-Tipi
+                    return [
+                        rect2D(-W, 0, W, L),
+                        rect2D(0, 0, H, L),
+                        rect2D(H, 0, W, L),
+                        rect2D(H + W, 0, H, L),
+                        rect2D(-W, -H, W, H),
+                        rect2D(H, L, W, H)
+                    ];
+                }
+
+                function triPrismNet(type) {
+                    const s = 2.2;
+                    const L = 3.2;
+                    const th = s * Math.sqrt(3) / 2;
+                    const sq3h = Math.sqrt(3) / 2;
+
+                    if (type === 'classic') {
+                        return [
+                            rect2D(-s, 0, s, L),
+                            rect2D(0, 0, s, L),
+                            rect2D(s, 0, s, L),
+                            { verts2D: [[0, 0], [s, 0], [s / 2, -th]] },
+                            { verts2D: [[0, L], [s / 2, L + th], [s, L]] }
+                        ];
+                    }
+                    if (type === 'shifted') {
+                        return [
+                            rect2D(-s, 0, s, L),
+                            rect2D(0, 0, s, L),
+                            rect2D(s, 0, s, L),
+                            { verts2D: [[-s, 0], [0, 0], [-s / 2, -th]] },
+                            { verts2D: [[s, L], [1.5 * s, L + th], [2 * s, L]] }
+                        ];
+                    }
+                    if (type === 'Z') {
+                        const nx = -sq3h, nz = -0.5;
+                        return [
+                            rect2D(0, 0, s, L),
+                            rect2D(s, 0, s, L),
+                            { verts2D: [[0, 0], [s, 0], [s / 2, -th]] },
+                            { verts2D: [[s, L], [1.5 * s, L + th], [2 * s, L]] },
+                            { verts2D: [[0, 0], [s / 2, -th], [s / 2 + L * nx, -th + L * nz], [L * nx, L * nz]] }
+                        ];
+                    }
+                    // Taban Merkezli
+                    const n1x = sq3h, n1z = -0.5;
+                    const n2x = -sq3h, n2z = -0.5;
+                    return [
+                        { verts2D: [[0, 0], [s, 0], [s / 2, -th]] },
+                        rect2D(0, 0, s, L),
+                        { verts2D: [[s, 0], [s + L * n1x, L * n1z], [s / 2 + L * n1x, -th + L * n1z], [s / 2, -th]] },
+                        { verts2D: [[s / 2, -th], [s / 2 + L * n2x, -th + L * n2z], [L * n2x, L * n2z], [0, 0]] },
+                        { verts2D: [[0, L], [s / 2, L + th], [s, L]] }
+                    ];
+                }
+
+                function polygonsOverlapSAT(vertsA, vertsB) {
+                    const margin = 1e-3;
+                    const checkAxes = (poly1, poly2) => {
+                        for (let i = 0; i < poly1.length; i++) {
+                            const p1 = poly1[i];
+                            const p2 = poly1[(i + 1) % poly1.length];
+                            const ex = p2[0] - p1[0];
+                            const ez = p2[1] - p1[1];
+                            const len = Math.hypot(ex, ez);
+                            if (len < EPS) continue;
+                            const nx = -ez / len;
+                            const nz = ex / len;
+
+                            let min1 = Infinity, max1 = -Infinity;
+                            for (const v of poly1) {
+                                const proj = v[0] * nx + v[1] * nz;
+                                if (proj < min1) min1 = proj;
+                                if (proj > max1) max1 = proj;
+                            }
+                            let min2 = Infinity, max2 = -Infinity;
+                            for (const v of poly2) {
+                                const proj = v[0] * nx + v[1] * nz;
+                                if (proj < min2) min2 = proj;
+                                if (proj > max2) max2 = proj;
+                            }
+                            if (max1 <= min2 + margin || max2 <= min1 + margin) return false;
+                        }
+                        return true;
+                    };
+                    return checkAxes(vertsA, vertsB) && checkAxes(vertsB, vertsA);
+                }
+
+                function formatLen(val) {
+                    const r = Math.round(val * 10) / 10;
+                    return (Number.isInteger(r) ? r.toString() : r.toFixed(1)) + ' br';
+                }
+
+                // =====================================================================
+                // 3. 4 CİSİM VE 25 GEÇERLİ AÇINIM TANIMLARI
+                // =====================================================================
+                const SHAPES = {
+                    cube: {
+                        name: 'Küp',
+                        faces: 6, edges: 12, verts: 8,
+                        nets: [
+                            { name: '1. 1-4-1 (Artı / Haç)', build: () => gridNet([[0,0],[1,0],[2,0],[3,0],[1,-1],[1,1]]) },
+                            { name: '2. 1-4-1 (T-Tipi)', build: () => gridNet([[0,0],[1,0],[2,0],[3,0],[0,-1],[0,1]]) },
+                            { name: '3. 1-4-1 (Uç Çapraz)', build: () => gridNet([[0,0],[1,0],[2,0],[3,0],[0,-1],[3,1]]) },
+                            { name: '4. 1-4-1 (Orta Çapraz)', build: () => gridNet([[0,0],[1,0],[2,0],[3,0],[1,-1],[2,1]]) },
+                            { name: '5. 1-4-1 (Kaydırmalı 1)', build: () => gridNet([[0,0],[1,0],[2,0],[3,0],[0,-1],[1,1]]) },
+                            { name: '6. 1-4-1 (Kaydırmalı 2)', build: () => gridNet([[0,0],[1,0],[2,0],[3,0],[0,-1],[2,1]]) },
+                            { name: '7. 2-3-1 (Tip A)', build: () => gridNet([[0,0],[1,0],[1,1],[2,1],[3,1],[2,2]]) },
+                            { name: '8. 2-3-1 (Tip B)', build: () => gridNet([[0,0],[1,0],[1,1],[2,1],[3,1],[1,2]]) },
+                            { name: '9. 2-3-1 (Tip C)', build: () => gridNet([[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]]) },
+                            { name: '10. 2-2-2 (Merdiven)', build: () => gridNet([[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]]) },
+                            { name: '11. 3-3 (İki Sıra)', build: () => gridNet([[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]]) }
+                        ]
+                    },
+                    rect_prism: {
+                        name: 'Dikdörtgenler Prizması',
+                        faces: 6, edges: 12, verts: 8,
+                        nets: [
+                            { name: '1. Haç (Artı)', build: () => boxNet(2, 1, 3, 'cross') },
+                            { name: '2. L-Tipi (Çevresel)', build: () => boxNet(2, 1, 3, 'L') },
+                            { name: '3. Uç Kapaklı (1-4-1)', build: () => boxNet(2, 1, 3, 'endcap') },
+                            { name: '4. T-Tipi (Geniş Kapak)', build: () => boxNet(2, 1, 3, 'T') },
+                            { name: '5. Çapraz (Z-Tipi)', build: () => boxNet(2, 1, 3, 'Z') }
+                        ]
+                    },
+                    square_prism: {
+                        name: 'Kare Prizma',
+                        faces: 6, edges: 12, verts: 8,
+                        nets: [
+                            { name: '1. Haç (Artı)', build: () => boxNet(1.5, 1.5, 3, 'cross') },
+                            { name: '2. L-Tipi (Çevresel)', build: () => boxNet(1.5, 1.5, 3, 'L') },
+                            { name: '3. Uç Kapaklı (1-4-1)', build: () => boxNet(1.5, 1.5, 3, 'endcap') },
+                            { name: '4. T-Tipi', build: () => boxNet(1.5, 1.5, 3, 'T') },
+                            { name: '5. Çapraz (Z-Tipi)', build: () => boxNet(1.5, 1.5, 3, 'Z') }
+                        ]
+                    },
+                    tri_prism: {
+                        name: 'Üçgen Prizma',
+                        faces: 5, edges: 9, verts: 6,
+                        nets: [
+                            { name: '1. Klasik Şerit', build: () => triPrismNet('classic') },
+                            { name: '2. Kaydırmalı Taban', build: () => triPrismNet('shifted') },
+                            { name: '3. Z-Tipi (Eğik Kanat)', build: () => triPrismNet('Z') },
+                            { name: '4. Taban Merkezli', build: () => triPrismNet('center') }
+                        ]
+                    }
+                };
+
+                // =====================================================================
+                // 4. BFS MENTEŞE AĞACI VE KARŞILIKLI YÜZ RENKLENDİRME
+                // =====================================================================
+                function findSharedEdge(vertsA, vertsB) {
+                    for (let i = 0; i < vertsA.length; i++) {
+                        const a1 = vertsA[i];
+                        const a2 = vertsA[(i + 1) % vertsA.length];
+                        for (let j = 0; j < vertsB.length; j++) {
+                            const b1 = vertsB[j];
+                            const b2 = vertsB[(j + 1) % vertsB.length];
+                            if ((dist2D(a1, b1) < 1e-3 && dist2D(a2, b2) < 1e-3) ||
+                                (dist2D(a1, b2) < 1e-3 && dist2D(a2, b1) < 1e-3)) {
+                                return { edgeIdxA: i, edgeIdxB: j, p0: a1, p1: a2 };
+                            }
+                        }
+                    }
+                    return null;
+                }
+
+                function buildBFSTree(shapeKey, rawPolys, requestedRootIdx) {
+                    const n = rawPolys.length;
+                    const adj = Array.from({ length: n }, () => []);
+                    for (let i = 0; i < n; i++) {
+                        for (let j = i + 1; j < n; j++) {
+                            const shared = findSharedEdge(rawPolys[i].verts2D, rawPolys[j].verts2D);
+                            if (shared) {
+                                adj[i].push({ to: j, edgeIdxParent: shared.edgeIdxA, edgeIdxChild: shared.edgeIdxB, p0: shared.p0, p1: shared.p1 });
+                                adj[j].push({ to: i, edgeIdxParent: shared.edgeIdxB, edgeIdxChild: shared.edgeIdxA, p0: shared.p0, p1: shared.p1 });
+                            }
+                        }
+                    }
+
+                    // Varsayılan taban: en çok komşusu olan yüz (eşitlikte merkeze en yakın)
+                    let defaultRoot = 0;
+                    let bestDeg = -1;
+                    for (let i = 0; i < n; i++) {
+                        if (adj[i].length > bestDeg) {
+                            bestDeg = adj[i].length;
+                            defaultRoot = i;
+                        }
+                    }
+
+                    const rootIdx = (requestedRootIdx !== null && requestedRootIdx >= 0 && requestedRootIdx < n)
+                        ? requestedRootIdx : defaultRoot;
+
+                    const visited = new Array(n).fill(false);
+                    const nodes = [];
+                    const queue = [{ idx: rootIdx, parentIdx: null, hingeEdge: null, parentEdgeIdx: -1, childEdgeIdx: -1 }];
+                    visited[rootIdx] = true;
+
+                    while (queue.length > 0) {
+                        const cur = queue.shift();
+                        const verts = rawPolys[cur.idx].verts2D;
+                        let foldAngle = Math.PI / 2;
+                        if (cur.parentIdx !== null && shapeKey === 'tri_prism') {
+                            const pLen = rawPolys[cur.parentIdx].verts2D.length;
+                            const cLen = verts.length;
+                            if (pLen === 4 && cLen === 4) {
+                                foldAngle = (2 * Math.PI) / 3; // 120°
+                            }
+                        }
+
+                        const node = {
+                            idx: cur.idx,
+                            parentIdx: cur.parentIdx,
+                            hingeEdge: cur.hingeEdge,
+                            foldAngle,
+                            verts2D: verts,
+                            hingeEdgeIndices: new Set(),
+                            defaultRootIdx: defaultRoot
+                        };
+                        if (cur.childEdgeIdx >= 0) node.hingeEdgeIndices.add(cur.childEdgeIdx);
+                        nodes.push(node);
+
+                        for (const nb of adj[cur.idx]) {
+                            if (!visited[nb.to]) {
+                                visited[nb.to] = true;
+                                node.hingeEdgeIndices.add(nb.edgeIdxParent);
+                                queue.push({
+                                    idx: nb.to,
+                                    parentIdx: cur.idx,
+                                    hingeEdge: [nb.p0, nb.p1],
+                                    parentEdgeIdx: nb.edgeIdxParent,
+                                    childEdgeIdx: nb.edgeIdxChild
+                                });
+                            }
+                        }
+                    }
+
+                    return nodes;
+                }
+
+                function computeClosedNormalsAndColors(shapeKey, nodes) {
+                    // Geçici sanal hiyerarşi ile t=1 anındaki 3B yüz normallerini hesapla
+                    const tempMap = {};
+                    const rootGroup = new THREE.Group();
+                    nodes.forEach(node => {
+                        const g = new THREE.Group();
+                        if (node.parentIdx === null) {
+                            rootGroup.add(g);
+                            tempMap[node.idx] = { group: g, pivot: new THREE.Vector3(0, 0, 0) };
+                        } else {
+                            const parentInfo = tempMap[node.parentIdx];
+                            const p0 = node.hingeEdge[0];
+                            const p1 = node.hingeEdge[1];
+                            const mid = new THREE.Vector3((p0[0] + p1[0]) / 2, 0, (p0[1] + p1[1]) / 2);
+                            const localPos = mid.clone().sub(parentInfo.pivot);
+                            g.position.copy(localPos);
+
+                            const axis = new THREE.Vector3(p1[0] - p0[0], 0, p1[1] - p0[1]).normalize();
+                            const c2d = polyCentroid2D(node.verts2D);
+                            const toChild = new THREE.Vector3(c2d[0] - mid.x, 0, c2d[1] - mid.z);
+                            const crossY = axis.z * toChild.x - axis.x * toChild.z;
+                            if (crossY < 0) axis.negate();
+
+                            g.setRotationFromAxisAngle(axis, node.foldAngle);
+                            parentInfo.group.add(g);
+                            tempMap[node.idx] = { group: g, pivot: mid };
+                        }
+                    });
+                    rootGroup.updateMatrixWorld(true);
+
+                    const normals = {};
+                    nodes.forEach(node => {
+                        const q = new THREE.Quaternion();
+                        tempMap[node.idx].group.getWorldQuaternion(q);
+                        normals[node.idx] = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
+                    });
+
+                    // Karşılıklı yüzleri eşleştir (dot < -0.9)
+                    const colorIndexMap = {};
+                    let nextColorIdx = 0;
+                    const sortedIdxs = nodes.map(n => n.idx).sort((a, b) => a - b);
+
+                    for (const i of sortedIdxs) {
+                        if (colorIndexMap[i] !== undefined) continue;
+                        let partner = -1;
+                        for (const j of sortedIdxs) {
+                            if (j <= i || colorIndexMap[j] !== undefined) continue;
+                            if (normals[i].dot(normals[j]) < -0.88) {
+                                partner = j;
+                                break;
+                            }
+                        }
+                        if (partner !== -1) {
+                            colorIndexMap[i] = nextColorIdx;
+                            colorIndexMap[partner] = nextColorIdx;
+                            nextColorIdx++;
+                        } else {
+                            colorIndexMap[i] = nextColorIdx;
+                            nextColorIdx++;
+                        }
+                    }
+
+                    nodes.forEach(node => {
+                        node.oppositeColor = OPPOSITE_PALETTE[colorIndexMap[node.idx] % OPPOSITE_PALETTE.length];
+                        node.distinctColor = DISTINCT_PALETTE[node.idx % DISTINCT_PALETTE.length];
+                    });
+                }
+
+                // =====================================================================
+                // 5. UYGULAMA DURUMU
+                // =====================================================================
+                let scene, camera, renderer;
+                let rootWrapper = null;
+                let guideArcsGroup = null;
+                let cutOverlayGroup = null;
+                let baseLabelSprite = null;
+
+                let currentShapeKey = 'cube';
+                let currentNetIndex = 0;
+                let selectedRootIdx = null;
+                let defaultRootIdx = 0;
+                let flatCenter = new THREE.Vector3(0, 0, 0);
+
+                let currentPolys = [];
+                let currentTreeNodes = [];
+                let hingeNodes = [];
+                let faceMeshes = [];
+                let edgePairs = [];
+                let selectedPairIndices = new Set();
+
+                // Kes & Taşı durumu
+                let cutMode = false;
+                let cutHistory = [];
+                let cutSelectedFaceIdx = null;
+                let cutSubtreeIndices = new Set();
+                let cutTargets = [];
+                let ghostMeshes = [];
+                let hoveredGhostTargetIdx = null;
+                let hoveredFaceMesh = null;
+
+                // Katlama animasyonu
+                let foldFactor = 0.0;
+                let isPlaying = false;
+                let playDirection = 1;
+                let targetFold = null;
+
+                // Ayarlar
+                let oppositeColorsEnabled = true;
+                let showEdgeLabels = false;
+                let showGuideArcs = true;
+                let transparentFaces = false;
+                let showBaseLabel = true;
+                let clickBaseEnabled = true;
+                let flickSpinEnabled = true;
+
+                // Kamera durumu (Yerleşik Orbit + Pan + Pinch + Flick-to-Spin)
+                const camState = {
+                    theta: Math.PI / 4,
+                    phi: Math.PI / 3.1,
+                    radius: 13.5,
+                    targetTheta: Math.PI / 4,
+                    targetPhi: Math.PI / 3.1,
+                    targetRadius: 13.5,
+                    lookAt: new THREE.Vector3(0, 0.5, 0),
+                    targetLookAt: new THREE.Vector3(0, 0.5, 0),
+                    isAutoSpinning: false,
+                    spinVelTheta: 0,
+                    spinVelPhi: 0,
+                    isOrbitDragging: false,
+                    isPanDragging: false
+                };
+
+                const raycaster = new THREE.Raycaster();
+                const pointerNDC = new THREE.Vector2();
+                const activePointers = new Map();
+                let primaryPointerId = null;
+                let pointerDownPos = null;
+                let lastPointerPos = null;
+                let lastPinchDist = null;
+                let recentDeltas = [];
+                let toastTimer = null;
+
+                // =====================================================================
+                // 6. KAMERA FONKSİYONLARI (EXPLICITLY DEFINED)
+                // =====================================================================
+                function updateCameraPosition() {
+                    if (!camera) return;
+                    const sinPhi = Math.sin(camState.phi);
+                    const cosPhi = Math.cos(camState.phi);
+                    const sinTheta = Math.sin(camState.theta);
+                    const cosTheta = Math.cos(camState.theta);
+
+                    camera.position.set(
+                        camState.lookAt.x + camState.radius * sinPhi * sinTheta,
+                        camState.lookAt.y + camState.radius * cosPhi,
+                        camState.lookAt.z + camState.radius * sinPhi * cosTheta
+                    );
+                    camera.lookAt(camState.lookAt);
+                }
+
+                function stopAutoSpin() {
+                    camState.isAutoSpinning = false;
+                    camState.spinVelTheta = 0;
+                    camState.spinVelPhi = 0;
+                    const pill = document.getElementById('spin-pill');
+                    if (pill) pill.classList.remove('show');
+                }
+
+                function startAutoSpin(velTheta, velPhi) {
+                    camState.isAutoSpinning = true;
+                    camState.spinVelTheta = velTheta;
+                    camState.spinVelPhi = velPhi;
+                    const pill = document.getElementById('spin-pill');
+                    if (pill) pill.classList.add('show');
+                }
+
+                function setCameraPreset(preset) {
+                    stopAutoSpin();
+                    if (preset === 'top') {
+                        camState.targetTheta = 0;
+                        camState.targetPhi = 0.14;
+                        camState.targetRadius = 14.5;
+                        camState.targetLookAt.set(0, 0, 0);
+                    } else {
+                        camState.targetTheta = Math.PI / 4;
+                        camState.targetPhi = Math.PI / 3.1;
+                        camState.targetRadius = 13.5;
+                        camState.targetLookAt.set(0, 0.5, 0);
+                    }
+                }
+
+                function showToast(msg) {
+                    const el = document.getElementById('toast');
+                    if (!el) return;
+                    el.textContent = msg;
+                    el.classList.add('show');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+                }
+
+                // =====================================================================
+                // 7. THREE.JS SAHNE KURULUMU
+                // =====================================================================
+                function disposeObject3D(obj) {
+                    obj.traverse(child => {
+                        if (child.geometry) child.geometry.dispose();
+                        if (child.material) {
+                            if (Array.isArray(child.material)) {
+                                child.material.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+                            } else {
+                                if (child.material.map) child.material.map.dispose();
+                                child.material.dispose();
+                            }
+                        }
+                    });
+                }
+
+                function makeTextSprite(text, bgHex, textHex = '#ffffff', fontSize = 44, scale = 0.72) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 256;
+                    canvas.height = 128;
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, 256, 128);
+
+                    const padX = 24;
+                    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+                    const textW = ctx.measureText(text).width;
+                    const boxW = Math.min(244, Math.max(84, textW + padX * 2));
+                    const boxH = 74;
+                    const bx = (256 - boxW) / 2;
+                    const by = (128 - boxH) / 2;
+                    const r = 22;
+
+                    ctx.fillStyle = bgHex;
+                    ctx.beginPath();
+                    ctx.moveTo(bx + r, by);
+                    ctx.lineTo(bx + boxW - r, by);
+                    ctx.quadraticCurveTo(bx + boxW, by, bx + boxW, by + r);
+                    ctx.lineTo(bx + boxW, by + boxH - r);
+                    ctx.quadraticCurveTo(bx + boxW, by + boxH, bx + boxW - r, by + boxH);
+                    ctx.lineTo(bx + r, by + boxH);
+                    ctx.quadraticCurveTo(bx, by + boxH, bx, by + boxH - r);
+                    ctx.lineTo(bx, by + r);
+                    ctx.quadraticCurveTo(bx, by, bx + r, by);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = textHex;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(text, 128, 66);
+
+                    const tex = new THREE.CanvasTexture(canvas);
+                    tex.needsUpdate = true;
+                    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+                    const sp = new THREE.Sprite(mat);
+                    sp.scale.set(scale * 2, scale, 1);
+                    sp.renderOrder = 20;
+                    return sp;
+                }
+
+                function initThree() {
+                    const container = document.getElementById('canvas-container');
+                    scene = new THREE.Scene();
+                    scene.background = new THREE.Color('#f1f5f9');
+
+                    const w = container.clientWidth || 800;
+                    const h = container.clientHeight || 600;
+                    camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 200);
+                    updateCameraPosition();
+
+                    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.setSize(w, h);
+                    container.appendChild(renderer.domElement);
+
+                    // Işıklar
+                    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+                    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.55);
+                    dirLight1.position.set(10, 18, 12);
+                    scene.add(dirLight1);
+                    const dirLight2 = new THREE.DirectionalLight(0xe0f2fe, 0.30);
+                    dirLight2.position.set(-12, 8, -10);
+                    scene.add(dirLight2);
+
+                    // Zemin ızgarası
+                    const grid = new THREE.GridHelper(32, 32, 0xcbd5e1, 0xe2e8f0);
+                    grid.position.y = -0.02;
+                    scene.add(grid);
+
+                    guideArcsGroup = new THREE.Group();
+                    scene.add(guideArcsGroup);
+
+                    cutOverlayGroup = new THREE.Group();
+                    scene.add(cutOverlayGroup);
+
+                    const dom = renderer.domElement;
+                    dom.addEventListener('pointerdown', onPointerDown);
+                    dom.addEventListener('pointermove', onPointerMove);
+                    dom.addEventListener('pointerup', onPointerUp);
+                    dom.addEventListener('pointercancel', onPointerUp);
+                    dom.addEventListener('wheel', onWheel, { passive: false });
+                    dom.addEventListener('contextmenu', e => e.preventDefault());
+
+                    window.addEventListener('resize', () => {
+                        const nw = container.clientWidth;
+                        const nh = container.clientHeight;
+                        if (nw > 0 && nh > 0) {
+                            camera.aspect = nw / nh;
+                            camera.updateProjectionMatrix();
+                            renderer.setSize(nw, nh);
+                        }
+                    });
+                }
+
+                // =====================================================================
+                // 8. POINTER / DOKUNMATİK ETKİLEŞİM VE FLICK-TO-SPIN
+                // =====================================================================
+                function getIntersectedFace(clientX, clientY) {
+                    if (!renderer || faceMeshes.length === 0) return null;
+                    const rect = renderer.domElement.getBoundingClientRect();
+                    pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+                    pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+                    raycaster.setFromCamera(pointerNDC, camera);
+                    const hits = raycaster.intersectObjects(faceMeshes, false);
+                    return hits.length > 0 ? hits[0].object : null;
+                }
+
+                function getIntersectedGhost(clientX, clientY) {
+                    if (!renderer || ghostMeshes.length === 0 || !cutOverlayGroup || !cutOverlayGroup.visible) return null;
+                    const rect = renderer.domElement.getBoundingClientRect();
+                    pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+                    pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+                    raycaster.setFromCamera(pointerNDC, camera);
+                    const hits = raycaster.intersectObjects(ghostMeshes, false);
+                    return hits.length > 0 ? hits[0].object : null;
+                }
+
+                function updateGhostHoverVisuals() {
+                    ghostMeshes.forEach(m => {
+                        const isHov = m.userData.targetIdx === hoveredGhostTargetIdx;
+                        m.material.opacity = isHov ? 0.62 : 0.34;
+                        m.material.color.setHex(isHov ? 0x10b981 : 0x34d399);
+                    });
+                }
+
+                function clearHover() {
+                    if (hoveredFaceMesh) {
+                        hoveredFaceMesh.material.emissive.setHex(0x000000);
+                        hoveredFaceMesh = null;
+                    }
+                    if (hoveredGhostTargetIdx !== null) {
+                        hoveredGhostTargetIdx = null;
+                        updateGhostHoverVisuals();
+                    }
+                    const c = document.getElementById('canvas-container');
+                    if (c) c.style.cursor = 'grab';
+                }
+
+                function onPointerDown(e) {
+                    stopAutoSpin();
+                    renderer.domElement.setPointerCapture(e.pointerId);
+                    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                    if (activePointers.size === 1) {
+                        primaryPointerId = e.pointerId;
+                        pointerDownPos = { x: e.clientX, y: e.clientY };
+                        lastPointerPos = { x: e.clientX, y: e.clientY };
+                        recentDeltas = [];
+                        camState.isPanDragging = (e.button === 2 || e.shiftKey);
+                        camState.isOrbitDragging = !camState.isPanDragging;
+                    } else if (activePointers.size === 2) {
+                        camState.isOrbitDragging = false;
+                        camState.isPanDragging = false;
+                        const pts = Array.from(activePointers.values());
+                        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                    }
+                }
+
+                function onPointerMove(e) {
+                    if (activePointers.has(e.pointerId)) {
+                        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                        if (activePointers.size === 2) {
+                            const pts = Array.from(activePointers.values());
+                            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                            if (lastPinchDist !== null && dist > 1) {
+                                const scale = lastPinchDist / dist;
+                                camState.targetRadius = Math.max(5, Math.min(30, camState.targetRadius * scale));
+                            }
+                            lastPinchDist = dist;
+                            return;
+                        }
+
+                        if (e.pointerId === primaryPointerId && lastPointerPos) {
+                            const dx = e.clientX - lastPointerPos.x;
+                            const dy = e.clientY - lastPointerPos.y;
+                            lastPointerPos = { x: e.clientX, y: e.clientY };
+
+                            if (camState.isOrbitDragging) {
+                                const dTheta = -dx * 0.0075;
+                                const dPhi = -dy * 0.0075;
+                                camState.targetTheta += dTheta;
+                                camState.targetPhi = Math.max(0.12, Math.min(Math.PI - 0.12, camState.targetPhi + dPhi));
+
+                                const now = performance.now();
+                                recentDeltas.push({ t: now, dTheta, dPhi });
+                                while (recentDeltas.length > 0 && now - recentDeltas[0].t > 120) {
+                                    recentDeltas.shift();
+                                }
+                            } else if (camState.isPanDragging) {
+                                const panSpeed = camState.radius * 0.0014;
+                                const right = new THREE.Vector3();
+                                const up = new THREE.Vector3();
+                                camera.matrix.extractBasis(right, up, new THREE.Vector3());
+                                camState.targetLookAt.addScaledVector(right, -dx * panSpeed);
+                                camState.targetLookAt.addScaledVector(up, dy * panSpeed);
+                            }
+                        }
+                        return;
+                    }
+
+                    // Hover vurguları (sürükleme yokken)
+                    if (cutMode && foldFactor <= 0.02) {
+                        const ghostHit = getIntersectedGhost(e.clientX, e.clientY);
+                        if (ghostHit) {
+                            if (hoveredFaceMesh) {
+                                hoveredFaceMesh.material.emissive.setHex(0x000000);
+                                hoveredFaceMesh = null;
+                            }
+                            hoveredGhostTargetIdx = ghostHit.userData.targetIdx;
+                            updateGhostHoverVisuals();
+                            document.getElementById('canvas-container').style.cursor = 'pointer';
+                            return;
+                        } else if (hoveredGhostTargetIdx !== null) {
+                            hoveredGhostTargetIdx = null;
+                            updateGhostHoverVisuals();
+                        }
+
+                        const hit = getIntersectedFace(e.clientX, e.clientY);
+                        if (hit !== hoveredFaceMesh) {
+                            if (hoveredFaceMesh) hoveredFaceMesh.material.emissive.setHex(0x000000);
+                            hoveredFaceMesh = hit;
+                            if (hoveredFaceMesh) {
+                                hoveredFaceMesh.material.emissive.setHex(0xf59e0b);
+                                hoveredFaceMesh.material.emissiveIntensity = 0.22;
+                            }
+                        }
+                        document.getElementById('canvas-container').style.cursor = hoveredFaceMesh ? 'pointer' : 'grab';
+                        return;
+                    }
+
+                    if (!clickBaseEnabled) {
+                        clearHover();
+                        return;
+                    }
+                    const hit = getIntersectedFace(e.clientX, e.clientY);
+                    if (hit !== hoveredFaceMesh) {
+                        if (hoveredFaceMesh) hoveredFaceMesh.material.emissive.setHex(0x000000);
+                        hoveredFaceMesh = hit;
+                        if (hoveredFaceMesh) {
+                            hoveredFaceMesh.material.emissive.setHex(0x2563eb);
+                            hoveredFaceMesh.material.emissiveIntensity = 0.14;
+                        }
+                    }
+                    document.getElementById('canvas-container').style.cursor = hoveredFaceMesh ? 'pointer' : 'grab';
+                }
+
+                function onPointerUp(e) {
+                    if (e.pointerId === primaryPointerId && pointerDownPos) {
+                        const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                        if (moved < 6) {
+                            if (cutMode) {
+                                handleCutModeClick(e.clientX, e.clientY);
+                            } else if (clickBaseEnabled) {
+                                const hit = getIntersectedFace(e.clientX, e.clientY);
+                                if (hit && hit.userData.faceIdx !== undefined) {
+                                    const newRoot = hit.userData.faceIdx;
+                                    const activeRoot = selectedRootIdx !== null ? selectedRootIdx : defaultRootIdx;
+                                    if (newRoot !== activeRoot) {
+                                        setBaseFace(newRoot);
+                                    }
+                                }
+                            }
+                        } else if (flickSpinEnabled && camState.isOrbitDragging && recentDeltas.length > 0) {
+                            const now = performance.now();
+                            const lastSample = recentDeltas[recentDeltas.length - 1];
+                            if (now - lastSample.t < 85) {
+                                let sumT = 0, sumP = 0;
+                                const dtSec = Math.max(0.025, (now - recentDeltas[0].t) / 1000);
+                                recentDeltas.forEach(s => { sumT += s.dTheta; sumP += s.dPhi; });
+                                let vT = sumT / dtSec;
+                                let vP = sumP / dtSec;
+                                const speed = Math.hypot(vT, vP);
+                                if (speed > 0.65) {
+                                    const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+                                    vT = clamp(vT * 0.42, 1.8);
+                                    vP = clamp(vP * 0.32, 1.1);
+                                    if (Math.abs(vT) > Math.abs(vP) * 2.2) vP = 0;
+                                    startAutoSpin(vT, vP);
+                                }
+                            }
+                        }
+                    }
+
+                    activePointers.delete(e.pointerId);
+                    if (activePointers.size < 2) lastPinchDist = null;
+                    if (e.pointerId === primaryPointerId) {
+                        primaryPointerId = null;
+                        pointerDownPos = null;
+                        lastPointerPos = null;
+                        camState.isOrbitDragging = false;
+                        camState.isPanDragging = false;
+                        recentDeltas = [];
+                    }
+                }
+
+                function onWheel(e) {
+                    e.preventDefault();
+                    stopAutoSpin();
+                    const factor = e.deltaY > 0 ? 1.09 : 0.91;
+                    camState.targetRadius = Math.max(5, Math.min(30, camState.targetRadius * factor));
+                }
+
+                // =====================================================================
+                // 9. 3B MODEL OLUŞTURMA VE KENAR EŞLEŞTİRME
+                // =====================================================================
+                function createEdgeCylinder(p1, p2, radius, colorHex) {
+                    const dir = new THREE.Vector3().subVectors(p2, p1);
+                    const len = dir.length();
+                    const geom = new THREE.CylinderGeometry(radius, radius, len, 10);
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: colorHex,
+                        roughness: 0.35,
+                        metalness: 0.05,
+                        transparent: true,
+                        opacity: 1
+                    });
+                    const mesh = new THREE.Mesh(geom, mat);
+                    mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+                    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+                    return mesh;
+                }
+
+                function buildCurrentModel(preserveFold = false) {
+                    if (rootWrapper) {
+                        scene.remove(rootWrapper);
+                        disposeObject3D(rootWrapper);
+                        rootWrapper = null;
+                    }
+                    if (guideArcsGroup) {
+                        while (guideArcsGroup.children.length > 0) {
+                            const c = guideArcsGroup.children[0];
+                            guideArcsGroup.remove(c);
+                            disposeObject3D(c);
+                        }
+                    }
+
+                    hingeNodes = [];
+                    faceMeshes = [];
+                    edgePairs = [];
+                    selectedPairIndices.clear();
+                    baseLabelSprite = null;
+                    clearHover();
+
+                    const shapeDef = SHAPES[currentShapeKey];
+                    const netDef = shapeDef.nets[currentNetIndex];
+                    if (!currentPolys || currentPolys.length === 0) {
+                        currentPolys = ensureConsistentWinding(netDef.build());
+                    }
+
+                    // Düz açınımın merkezini hesapla
+                    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+                    currentPolys.forEach(p => {
+                        p.verts2D.forEach(([x, z]) => {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (z < minZ) minZ = z;
+                            if (z > maxZ) maxZ = z;
+                        });
+                    });
+                    flatCenter.set((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
+
+                    const nodes = buildBFSTree(currentShapeKey, currentPolys, selectedRootIdx);
+                    computeClosedNormalsAndColors(currentShapeKey, nodes);
+                    currentTreeNodes = nodes;
+                    defaultRootIdx = nodes[0].defaultRootIdx;
+
+                    rootWrapper = new THREE.Group();
+                    rootWrapper.position.set(-flatCenter.x, 0, -flatCenter.z);
+                    scene.add(rootWrapper);
+
+                    const nodeMap = {};
+                    const allFreeEdges = [];
+
+                    nodes.forEach(node => {
+                        const group = new THREE.Group();
+                        let pivotPos = new THREE.Vector3(0, 0, 0);
+
+                        if (node.parentIdx === null) {
+                            rootWrapper.add(group);
+                        } else {
+                            const parentInfo = nodeMap[node.parentIdx];
+                            const p0 = node.hingeEdge[0];
+                            const p1 = node.hingeEdge[1];
+                            pivotPos.set((p0[0] + p1[0]) / 2, 0, (p0[1] + p1[1]) / 2);
+                            group.position.copy(pivotPos).sub(parentInfo.pivotPos);
+
+                            const axis = new THREE.Vector3(p1[0] - p0[0], 0, p1[1] - p0[1]).normalize();
+                            const c2d = polyCentroid2D(node.verts2D);
+                            const toChild = new THREE.Vector3(c2d[0] - pivotPos.x, 0, c2d[1] - pivotPos.z);
+                            const crossY = axis.z * toChild.x - axis.x * toChild.z;
+                            if (crossY < 0) axis.negate();
+
+                            parentInfo.group.add(group);
+                            hingeNodes.push({ group, axis, targetAngle: node.foldAngle });
+                        }
+
+                        // Yüz geometrisi (fan triangulation)
+                        const verts = node.verts2D;
+                        const positions = [];
+                        const v0 = verts[0];
+                        for (let i = 1; i < verts.length - 1; i++) {
+                            const v1 = verts[i];
+                            const v2 = verts[i + 1];
+                            positions.push(
+                                v0[0] - pivotPos.x, 0, v0[1] - pivotPos.z,
+                                v1[0] - pivotPos.x, 0, v1[1] - pivotPos.z,
+                                v2[0] - pivotPos.x, 0, v2[1] - pivotPos.z
+                            );
+                        }
+                        const geom = new THREE.BufferGeometry();
+                        geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                        geom.computeVertexNormals();
+
+                        const faceColor = oppositeColorsEnabled ? node.oppositeColor : node.distinctColor;
+                        const mat = new THREE.MeshStandardMaterial({
+                            color: faceColor,
+                            roughness: 0.65,
+                            metalness: 0.04,
+                            side: THREE.DoubleSide,
+                            transparent: transparentFaces,
+                            opacity: transparentFaces ? 0.58 : 1.0,
+                            polygonOffset: true,
+                            polygonOffsetFactor: 1,
+                            polygonOffsetUnits: 1
+                        });
+
+                        const mesh = new THREE.Mesh(geom, mat);
+                        mesh.userData.faceIdx = node.idx;
+                        group.add(mesh);
+                        faceMeshes.push(mesh);
+
+                        // Sabit Taban vurgusu (iç çerçeve + TABAN etiketi)
+                        if (node.parentIdx === null) {
+                            const c2d = polyCentroid2D(verts);
+                            const innerPts = [];
+                            for (let i = 0; i <= verts.length; i++) {
+                                const v = verts[i % verts.length];
+                                const ix = c2d[0] + (v[0] - c2d[0]) * 0.86 - pivotPos.x;
+                                const iz = c2d[1] + (v[1] - c2d[1]) * 0.86 - pivotPos.z;
+                                innerPts.push(new THREE.Vector3(ix, 0.014, iz));
+                            }
+                            const bGeom = new THREE.BufferGeometry().setFromPoints(innerPts);
+                            const bLine = new THREE.Line(bGeom, new THREE.LineBasicMaterial({ color: 0x2563eb }));
+                            group.add(bLine);
+
+                            baseLabelSprite = makeTextSprite('TABAN', '#2563eb', '#ffffff', 42, 0.68);
+                            baseLabelSprite.position.set(c2d[0] - pivotPos.x, 0.16, c2d[1] - pivotPos.z);
+                            baseLabelSprite.visible = showBaseLabel;
+                            group.add(baseLabelSprite);
+                        }
+
+                        // Kenarlar: Menteşe kenarları kesikli, serbest kenarlar eşleştirme listesine
+                        for (let i = 0; i < verts.length; i++) {
+                            const va = verts[i];
+                            const vb = verts[(i + 1) % verts.length];
+                            const p1Local = new THREE.Vector3(va[0] - pivotPos.x, 0.008, va[1] - pivotPos.z);
+                            const p2Local = new THREE.Vector3(vb[0] - pivotPos.x, 0.008, vb[1] - pivotPos.z);
+
+                            if (node.hingeEdgeIndices.has(i)) {
+                                const hGeom = new THREE.BufferGeometry().setFromPoints([p1Local, p2Local]);
+                                const hLine = new THREE.Line(hGeom, new THREE.LineDashedMaterial({
+                                    color: 0x475569, dashSize: 0.14, gapSize: 0.09
+                                }));
+                                hLine.computeLineDistances();
+                                group.add(hLine);
+                            } else {
+                                allFreeEdges.push({
+                                    faceIdx: node.idx,
+                                    edgeIdx: i,
+                                    group,
+                                    p1Local,
+                                    p2Local,
+                                    v1_2D: [va[0], va[1]],
+                                    v2_2D: [vb[0], vb[1]],
+                                    matched: false
+                                });
+                            }
+                        }
+
+                        nodeMap[node.idx] = { node, group, pivotPos };
+                    });
+
+                    // t = 1 anında çakışan serbest kenarları otomatik eşleştir
+                    applyFoldAngle(1.0);
+                    allFreeEdges.forEach(e => {
+                        e.w1 = e.p1Local.clone().applyMatrix4(e.group.matrixWorld);
+                        e.w2 = e.p2Local.clone().applyMatrix4(e.group.matrixWorld);
+                        e.length = e.w1.distanceTo(e.w2);
+                    });
+
+                    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                    let pairCounter = 0;
+                    for (let i = 0; i < allFreeEdges.length; i++) {
+                        if (allFreeEdges[i].matched) continue;
+                        const eA = allFreeEdges[i];
+                        for (let j = i + 1; j < allFreeEdges.length; j++) {
+                            if (allFreeEdges[j].matched) continue;
+                            const eB = allFreeEdges[j];
+                            const sameDir = eA.w1.distanceTo(eB.w1) < 0.08 && eA.w2.distanceTo(eB.w2) < 0.08;
+                            const oppDir = eA.w1.distanceTo(eB.w2) < 0.08 && eA.w2.distanceTo(eB.w1) < 0.08;
+                            if (sameDir || oppDir) {
+                                eA.matched = true;
+                                eB.matched = true;
+                                const letter = letters[pairCounter % letters.length];
+                                const color = EDGE_COLORS[pairCounter % EDGE_COLORS.length];
+
+                                const barA = createEdgeCylinder(eA.p1Local, eA.p2Local, 0.045, color);
+                                const barB = createEdgeCylinder(eB.p1Local, eB.p2Local, 0.045, color);
+                                eA.group.add(barA);
+                                eB.group.add(barB);
+
+                                const midA = eA.p1Local.clone().add(eA.p2Local).multiplyScalar(0.5);
+                                const midB = eB.p1Local.clone().add(eB.p2Local).multiplyScalar(0.5);
+                                const spA = makeTextSprite(letter, color, '#ffffff', 46, 0.48);
+                                spA.position.copy(midA).add(new THREE.Vector3(0, 0.24, 0));
+                                spA.visible = showEdgeLabels;
+                                eA.group.add(spA);
+
+                                const spB = makeTextSprite(letter + "'", color, '#ffffff', 46, 0.48);
+                                spB.position.copy(midB).add(new THREE.Vector3(0, 0.24, 0));
+                                spB.visible = showEdgeLabels;
+                                eB.group.add(spB);
+
+                                // Kılavuz yay çizgisi
+                                const arcGeom = new THREE.BufferGeometry();
+                                const arcMat = new THREE.LineDashedMaterial({
+                                    color, dashSize: 0.16, gapSize: 0.10, transparent: true, opacity: 0.8
+                                });
+                                const arcLine = new THREE.Line(arcGeom, arcMat);
+                                guideArcsGroup.add(arcLine);
+
+                                edgePairs.push({
+                                    index: pairCounter,
+                                    letter,
+                                    color,
+                                    length: eA.length,
+                                    lenLabel: formatLen(eA.length),
+                                    eA, eB, barA, barB, spA, spB, arcLine
+                                });
+                                pairCounter++;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!preserveFold) {
+                        foldFactor = 0.0;
+                        isPlaying = false;
+                        targetFold = null;
+                    }
+                    applyFoldAngle(foldFactor);
+                    updateFoldUI();
+                    applyEdgeHighlighting();
+                    renderEdgePairsUI();
+                    updateInfoCard(nodes[0]);
+                    clearCutSelection();
+                    updateCutUI();
+                }
+
+                function applyFoldAngle(t) {
+                    hingeNodes.forEach(h => {
+                        h.group.setRotationFromAxisAngle(h.axis, h.targetAngle * t);
+                    });
+                    if (rootWrapper) rootWrapper.updateMatrixWorld(true);
+                    if (cutOverlayGroup) {
+                        cutOverlayGroup.visible = cutMode && t <= 0.02;
+                    }
+                    updateGuideArcs();
+                }
+
+                function updateGuideArcs() {
+                    if (!edgePairs.length) return;
+                    const fade = Math.max(0, 1 - foldFactor * 1.18);
+                    const hasSelection = selectedPairIndices.size > 0;
+
+                    edgePairs.forEach((p, idx) => {
+                        const isSelected = selectedPairIndices.has(idx);
+                        const shouldShow = showGuideArcs && fade > 0.02 && (!hasSelection || isSelected);
+                        p.arcLine.visible = shouldShow;
+                        if (!shouldShow) return;
+
+                        const mA = p.eA.p1Local.clone().add(p.eA.p2Local).multiplyScalar(0.5).applyMatrix4(p.eA.group.matrixWorld);
+                        const mB = p.eB.p1Local.clone().add(p.eB.p2Local).multiplyScalar(0.5).applyMatrix4(p.eB.group.matrixWorld);
+                        const dist = mA.distanceTo(mB);
+                        const ctrl = mA.clone().add(mB).multiplyScalar(0.5);
+                        ctrl.y += Math.min(2.6, dist * 0.34 + 0.35);
+
+                        const curve = new THREE.QuadraticBezierCurve3(mA, ctrl, mB);
+                        const pts = curve.getPoints(24);
+                        p.arcLine.geometry.dispose();
+                        p.arcLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+                        p.arcLine.computeLineDistances();
+                        p.arcLine.material.opacity = fade * (hasSelection ? 0.95 : 0.65);
+                    });
+                }
+
+                function applyEdgeHighlighting() {
+                    const hasSelection = selectedPairIndices.size > 0;
+                    edgePairs.forEach((p, idx) => {
+                        const isSelected = selectedPairIndices.has(idx);
+                        const active = !hasSelection || isSelected;
+                        const scale = hasSelection ? (isSelected ? 1.55 : 0.65) : 1.0;
+                        const opacity = active ? 1.0 : 0.18;
+
+                        [p.barA, p.barB].forEach(bar => {
+                            bar.scale.set(scale, 1, scale);
+                            bar.material.opacity = opacity;
+                        });
+                        p.spA.visible = showEdgeLabels && active;
+                        p.spB.visible = showEdgeLabels && active;
+                    });
+                    updateGuideArcs();
+                }
+
+                // =====================================================================
+                // 10. ✂️ YÜZ KES & TAŞI MOTORU (TEKİL YÜZ + İÇ KOL TAŞIMA)
+                // =====================================================================
+                function clearCutOverlay() {
+                    if (!cutOverlayGroup) return;
+                    while (cutOverlayGroup.children.length > 0) {
+                        const c = cutOverlayGroup.children[0];
+                        cutOverlayGroup.remove(c);
+                        disposeObject3D(c);
+                    }
+                    ghostMeshes = [];
+                    hoveredGhostTargetIdx = null;
+                }
+
+                function clearCutSelection() {
+                    cutSelectedFaceIdx = null;
+                    cutSubtreeIndices.clear();
+                    cutTargets = [];
+                    clearCutOverlay();
+                }
+
+                function getSubtreeIndices(startIdx) {
+                    const set = new Set([startIdx]);
+                    let added = true;
+                    while (added) {
+                        added = false;
+                        for (const node of currentTreeNodes) {
+                            if (node.parentIdx !== null && set.has(node.parentIdx) && !set.has(node.idx)) {
+                                set.add(node.idx);
+                                added = true;
+                            }
+                        }
+                    }
+                    return set;
+                }
+
+                function transformPoint2D(pt, B0, A1, cosT, sinT) {
+                    const dx = pt[0] - B0[0];
+                    const dz = pt[1] - B0[1];
+                    return [
+                        A1[0] + dx * cosT - dz * sinT,
+                        A1[1] + dx * sinT + dz * cosT
+                    ];
+                }
+
+                function computeCutTargets(subtreeSet) {
+                    const targets = [];
+                    const remainingIndices = currentTreeNodes
+                        .map(n => n.idx)
+                        .filter(idx => !subtreeSet.has(idx));
+
+                    for (const pair of edgePairs) {
+                        const inSA = subtreeSet.has(pair.eA.faceIdx);
+                        const inSB = subtreeSet.has(pair.eB.faceIdx);
+                        if (inSA === inSB) continue;
+
+                        const edgeR = inSA ? pair.eB : pair.eA;
+                        const edgeS = inSA ? pair.eA : pair.eB;
+
+                        const A0 = edgeR.v1_2D;
+                        const A1 = edgeR.v2_2D;
+                        const B0 = edgeS.v1_2D;
+                        const B1 = edgeS.v2_2D;
+
+                        const ux = B1[0] - B0[0];
+                        const uz = B1[1] - B0[1];
+                        const vx = A0[0] - A1[0];
+                        const vz = A0[1] - A1[1];
+                        const angle = Math.atan2(vz, vx) - Math.atan2(uz, ux);
+                        const cosT = Math.cos(angle);
+                        const sinT = Math.sin(angle);
+
+                        const movedMap = {};
+                        subtreeSet.forEach(fIdx => {
+                            movedMap[fIdx] = currentPolys[fIdx].verts2D.map(pt =>
+                                transformPoint2D(pt, B0, A1, cosT, sinT)
+                            );
+                        });
+
+                        let overlaps = false;
+                        for (const sIdx of subtreeSet) {
+                            const sVerts = movedMap[sIdx];
+                            for (const rIdx of remainingIndices) {
+                                if (polygonsOverlapSAT(sVerts, currentPolys[rIdx].verts2D)) {
+                                    overlaps = true;
+                                    break;
+                                }
+                            }
+                            if (overlaps) break;
+                        }
+                        if (overlaps) continue;
+
+                        const getGroupCentroid = (mapObj) => {
+                            let sx = 0, sz = 0, cnt = 0;
+                            subtreeSet.forEach(fIdx => {
+                                mapObj[fIdx].forEach(v => { sx += v[0]; sz += v[1]; cnt++; });
+                            });
+                            return [sx / cnt, sz / cnt];
+                        };
+                        const newC = getGroupCentroid(movedMap);
+                        const origMap = {};
+                        subtreeSet.forEach(fIdx => { origMap[fIdx] = currentPolys[fIdx].verts2D; });
+                        const origC = getGroupCentroid(origMap);
+                        if (dist2D(newC, origC) < 0.05) continue;
+
+                        if (targets.some(t => dist2D(t.centroid, newC) < 0.05)) continue;
+
+                        targets.push({ movedMap, centroid: newC, pairLetter: pair.letter });
+                    }
+                    return targets;
+                }
+
+                function renderCutOverlay() {
+                    clearCutOverlay();
+                    if (!cutMode || cutSelectedFaceIdx === null) return;
+
+                    const offX = -flatCenter.x;
+                    const offZ = -flatCenter.z;
+
+                    // 1. Seçili alt ağaç (turuncu vurgu)
+                    cutSubtreeIndices.forEach(fIdx => {
+                        const verts = currentPolys[fIdx].verts2D;
+                        const pts = [];
+                        for (let i = 0; i <= verts.length; i++) {
+                            const v = verts[i % verts.length];
+                            pts.push(new THREE.Vector3(v[0] + offX, 0.045, v[1] + offZ));
+                        }
+                        const lGeom = new THREE.BufferGeometry().setFromPoints(pts);
+                        cutOverlayGroup.add(new THREE.Line(lGeom, new THREE.LineBasicMaterial({ color: 0xea580c })));
+
+                        const pos = [];
+                        const v0 = verts[0];
+                        for (let i = 1; i < verts.length - 1; i++) {
+                            const v1 = verts[i], v2 = verts[i + 1];
+                            pos.push(
+                                v0[0] + offX, 0.032, v0[1] + offZ,
+                                v1[0] + offX, 0.032, v1[1] + offZ,
+                                v2[0] + offX, 0.032, v2[1] + offZ
+                            );
+                        }
+                        const geom = new THREE.BufferGeometry();
+                        geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+                        cutOverlayGroup.add(new THREE.Mesh(geom, new THREE.MeshBasicMaterial({
+                            color: 0xf59e0b, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false
+                        })));
+                    });
+
+                    // 2. Kesilen menteşe kenarı (kırmızı kesikli)
+                    const selNode = currentTreeNodes.find(n => n.idx === cutSelectedFaceIdx);
+                    if (selNode && selNode.hingeEdge) {
+                        const h1 = selNode.hingeEdge[0], h2 = selNode.hingeEdge[1];
+                        const hGeom = new THREE.BufferGeometry().setFromPoints([
+                            new THREE.Vector3(h1[0] + offX, 0.06, h1[1] + offZ),
+                            new THREE.Vector3(h2[0] + offX, 0.06, h2[1] + offZ)
+                        ]);
+                        const hLine = new THREE.Line(hGeom, new THREE.LineDashedMaterial({
+                            color: 0xdc2626, dashSize: 0.18, gapSize: 0.10
+                        }));
+                        hLine.computeLineDistances();
+                        cutOverlayGroup.add(hLine);
+                    }
+
+                    // 3. Yeşil hayalet hedefler
+                    cutTargets.forEach((target, tIdx) => {
+                        cutSubtreeIndices.forEach(fIdx => {
+                            const verts = target.movedMap[fIdx];
+                            const pos = [];
+                            const v0 = verts[0];
+                            for (let i = 1; i < verts.length - 1; i++) {
+                                const v1 = verts[i], v2 = verts[i + 1];
+                                pos.push(
+                                    v0[0] + offX, 0.05, v0[1] + offZ,
+                                    v1[0] + offX, 0.05, v1[1] + offZ,
+                                    v2[0] + offX, 0.05, v2[1] + offZ
+                                );
+                            }
+                            const geom = new THREE.BufferGeometry();
+                            geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+                            const mat = new THREE.MeshBasicMaterial({
+                                color: 0x34d399, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false
+                            });
+                            const mesh = new THREE.Mesh(geom, mat);
+                            mesh.userData.targetIdx = tIdx;
+                            cutOverlayGroup.add(mesh);
+                            ghostMeshes.push(mesh);
+
+                            const bPts = [];
+                            for (let i = 0; i <= verts.length; i++) {
+                                const v = verts[i % verts.length];
+                                bPts.push(new THREE.Vector3(v[0] + offX, 0.058, v[1] + offZ));
+                            }
+                            const bGeom = new THREE.BufferGeometry().setFromPoints(bPts);
+                            const bLine = new THREE.Line(bGeom, new THREE.LineDashedMaterial({
+                                color: 0x059669, dashSize: 0.18, gapSize: 0.10
+                            }));
+                            bLine.computeLineDistances();
+                            cutOverlayGroup.add(bLine);
+                        });
+                    });
+
+                    cutOverlayGroup.visible = foldFactor <= 0.02;
+                }
+
+                function handleCutModeClick(clientX, clientY) {
+                    if (foldFactor > 0.02) {
+                        isPlaying = false;
+                        targetFold = null;
+                        foldFactor = 0;
+                        applyFoldAngle(0);
+                        updateFoldUI();
+                    }
+
+                    const ghostHit = getIntersectedGhost(clientX, clientY);
+                    if (ghostHit && ghostHit.userData.targetIdx !== undefined) {
+                        const target = cutTargets[ghostHit.userData.targetIdx];
+                        if (target) {
+                            cutHistory.push({
+                                polys: clonePolys(currentPolys),
+                                rootIdx: selectedRootIdx
+                            });
+                            const nextPolys = clonePolys(currentPolys);
+                            cutSubtreeIndices.forEach(fIdx => {
+                                nextPolys[fIdx].verts2D = target.movedMap[fIdx].map(v => [v[0], v[1]]);
+                            });
+                            currentPolys = ensureConsistentWinding(nextPolys);
+                            buildCurrentModel(false);
+                            showToast(`Parça yeni yerine taşındı (${cutHistory.length}. hamle)`);
+                        }
+                        return;
+                    }
+
+                    const hit = getIntersectedFace(clientX, clientY);
+                    if (!hit || hit.userData.faceIdx === undefined) {
+                        clearCutSelection();
+                        updateCutUI();
+                        return;
+                    }
+
+                    const clickedIdx = hit.userData.faceIdx;
+                    const activeRoot = selectedRootIdx !== null ? selectedRootIdx : defaultRootIdx;
+                    if (clickedIdx === activeRoot) {
+                        showToast('Sabit taban kesilemez. Başka bir yüze dokunun.');
+                        return;
+                    }
+
+                    cutSelectedFaceIdx = clickedIdx;
+                    cutSubtreeIndices = getSubtreeIndices(clickedIdx);
+                    cutTargets = computeCutTargets(cutSubtreeIndices);
+                    renderCutOverlay();
+                    updateCutUI();
+                }
+
+                // =====================================================================
+                // 11. ARAYÜZ (UI) OLUŞTURMA VE GÜNCELLEME
+                // =====================================================================
+                function buildNetPreviewSVG(shapeKey, netDef) {
+                    const polys = ensureConsistentWinding(netDef.build());
+                    const nodes = buildBFSTree(shapeKey, polys, null);
+                    computeClosedNormalsAndColors(shapeKey, nodes);
+
+                    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+                    polys.forEach(p => p.verts2D.forEach(([x, z]) => {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (z < minZ) minZ = z;
+                        if (z > maxZ) maxZ = z;
+                    }));
+                    const pad = 0.55;
+                    const vb = `${minX - pad} ${minZ - pad} ${(maxX - minX) + pad * 2} ${(maxZ - minZ) + pad * 2}`;
+
+                    const polyTags = nodes.map(n => {
+                        const pts = n.verts2D.map(v => `${v[0].toFixed(2)},${v[1].toFixed(2)}`).join(' ');
+                        const fill = oppositeColorsEnabled ? n.oppositeColor : n.distinctColor;
+                        return `<polygon points="${pts}" fill="${fill}" stroke="#334155" stroke-width="0.14" stroke-linejoin="round"/>`;
+                    }).join('');
+
+                    return `<svg viewBox="${vb}" width="100%" height="56" preserveAspectRatio="xMidYMid meet">${polyTags}</svg>`;
+                }
+
+                function renderShapeTabsUI() {
+                    const wrap = document.getElementById('shape-tabs');
+                    wrap.innerHTML = '';
+                    Object.entries(SHAPES).forEach(([key, def]) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'shape-tab' + (key === currentShapeKey ? ' active' : '');
+                        btn.innerHTML = `<span>${def.name}</span><span class="count-badge">${def.nets.length}</span>`;
+                        btn.addEventListener('click', () => selectShape(key));
+                        wrap.appendChild(btn);
+                    });
+                }
+
+                function renderNetGridUI() {
+                    const shapeDef = SHAPES[currentShapeKey];
+                    document.getElementById('left-panel-title').textContent = `${shapeDef.name} (${shapeDef.nets.length})`;
+                    const grid = document.getElementById('net-grid');
+                    grid.innerHTML = '';
+
+                    shapeDef.nets.forEach((netDef, idx) => {
+                        const card = document.createElement('button');
+                        card.className = 'net-card' + (idx === currentNetIndex ? ' active' : '');
+                        card.innerHTML = `
+                            <div class="net-svg-wrap">${buildNetPreviewSVG(currentShapeKey, netDef)}</div>
+                            <div class="net-card-name">${netDef.name}</div>
+                        `;
+                        card.addEventListener('click', () => selectNet(idx));
+                        grid.appendChild(card);
+                    });
+                }
+
+                function renderEdgePairsUI() {
+                    const lenWrap = document.getElementById('length-groups');
+                    const grid = document.getElementById('edge-pairs-grid');
+                    const clearBtn = document.getElementById('btn-clear-edges');
+
+                    // Uzunluk grupları
+                    const groups = new Map();
+                    edgePairs.forEach((p, idx) => {
+                        if (!groups.has(p.lenLabel)) groups.set(p.lenLabel, []);
+                        groups.get(p.lenLabel).push(idx);
+                    });
+
+                    lenWrap.innerHTML = '';
+                    const isSingleLen = groups.size === 1;
+                    groups.forEach((indices, label) => {
+                        const allSelected = indices.every(i => selectedPairIndices.has(i));
+                        const chip = document.createElement('button');
+                        chip.className = 'len-chip' + (allSelected ? ' active' : '');
+                        chip.textContent = isSingleLen ? `Eşit Boy • ${label}` : label;
+                        chip.addEventListener('click', () => {
+                            if (allSelected) {
+                                indices.forEach(i => selectedPairIndices.delete(i));
+                            } else {
+                                indices.forEach(i => selectedPairIndices.add(i));
+                            }
+                            applyEdgeHighlighting();
+                            renderEdgePairsUI();
+                        });
+                        lenWrap.appendChild(chip);
+                    });
+
+                    // Kenar çifti butonları
+                    grid.innerHTML = '';
+                    edgePairs.forEach((p, idx) => {
+                        const sel = selectedPairIndices.has(idx);
+                        const btn = document.createElement('button');
+                        btn.className = 'edge-pill' + (sel ? ' selected' : '');
+                        btn.innerHTML = `
+                            <span class="edge-pill-left">
+                                <span class="edge-dot" style="background:${p.color};"></span>
+                                <span>${sel ? '✓ ' : ''}${p.letter} ↔ ${p.letter}'</span>
+                            </span>
+                            <span class="edge-len">${p.lenLabel}</span>
+                        `;
+                        btn.addEventListener('click', () => {
+                            if (sel) selectedPairIndices.delete(idx);
+                            else selectedPairIndices.add(idx);
+                            applyEdgeHighlighting();
+                            renderEdgePairsUI();
+                        });
+                        grid.appendChild(btn);
+                    });
+
+                    clearBtn.textContent = selectedPairIndices.size > 0
+                        ? `Temizle (${selectedPairIndices.size})`
+                        : 'Tümünü Göster';
+                }
+
+                function updateInfoCard(rootNode) {
+                    const shapeDef = SHAPES[currentShapeKey];
+                    const netDef = shapeDef.nets[currentNetIndex];
+                    document.getElementById('active-title').textContent = shapeDef.name;
+                    document.getElementById('active-subtitle').textContent = netDef.name;
+
+                    document.getElementById('stat-faces').textContent = shapeDef.faces;
+                    document.getElementById('stat-edges').textContent = shapeDef.edges;
+                    document.getElementById('stat-verts').textContent = shapeDef.verts;
+
+                    const baseColor = oppositeColorsEnabled ? rootNode.oppositeColor : rootNode.distinctColor;
+                    document.getElementById('base-color-dot').style.background = baseColor;
+                    document.getElementById('base-face-label').textContent = `Sabit Taban: Yüz #${rootNode.idx + 1}`;
+                    document.getElementById('btn-reset-base').classList.toggle('hidden', selectedRootIdx === null || selectedRootIdx === defaultRootIdx);
+                }
+
+                function updateFoldUI() {
+                    const pct = Math.round(foldFactor * 100);
+                    document.getElementById('fold-slider').value = pct;
+                    const badge = document.getElementById('fold-status-badge');
+                    if (pct <= 1) badge.textContent = '%0 (Açık)';
+                    else if (pct >= 99) badge.textContent = '%100 (Kapalı)';
+                    else badge.textContent = `%${pct} (Katlanıyor)`;
+
+                    document.getElementById('btn-fold-play').textContent = isPlaying ? '❚❚' : '▶';
+                }
+
+                function updateCutUI() {
+                    const btnMode = document.getElementById('btn-cut-mode');
+                    const btnUndo = document.getElementById('btn-cut-undo');
+                    const btnReset = document.getElementById('btn-cut-reset');
+                    const badge = document.getElementById('custom-net-badge');
+                    const banner = document.getElementById('cut-banner');
+                    const bannerText = document.getElementById('cut-banner-text');
+
+                    btnMode.classList.toggle('active', cutMode);
+                    btnMode.textContent = cutMode ? '✂️ Kes & Taşı Açık (Bitir)' : '✂️ Yüz Kes & Taşı';
+
+                    btnUndo.disabled = cutHistory.length === 0;
+                    btnUndo.textContent = cutHistory.length > 0 ? `↩️ Geri Al (${cutHistory.length})` : '↩️ Geri Al';
+                    btnReset.disabled = cutHistory.length === 0;
+
+                    badge.classList.toggle('hidden', cutHistory.length === 0);
+                    badge.textContent = `✂️ Özel Açınım (${cutHistory.length} hamle)`;
+
+                    banner.classList.toggle('hidden', !cutMode);
+                    if (cutMode) {
+                        if (cutSelectedFaceIdx === null) {
+                            bannerText.textContent = 'Kesmek istediğiniz yüze tıklayın. Ara yüze tıklarsanız bağlı kol birlikte taşınır.';
+                        } else if (cutTargets.length > 0) {
+                            const cnt = cutSubtreeIndices.size;
+                            const label = cnt > 1 ? `${cnt} yüzlü kol` : 'Seçili yüz';
+                            bannerText.textContent = `${label} için ${cutTargets.length} uygun yer bulundu — yeşil hedefe dokunun.`;
+                        } else {
+                            bannerText.textContent = 'Bu parça için uygun başka bir konum yok. Başka bir yüz seçin.';
+                        }
+                    }
+                }
+
+                // =====================================================================
+                // 12. KULLANICI EYLEMLERİ
+                // =====================================================================
+                function selectShape(key) {
+                    currentShapeKey = key;
+                    currentNetIndex = 0;
+                    selectedRootIdx = null;
+                    cutHistory = [];
+                    currentPolys = [];
+                    clearCutSelection();
+                    renderShapeTabsUI();
+                    renderNetGridUI();
+                    buildCurrentModel(false);
+                }
+
+                function selectNet(idx) {
+                    currentNetIndex = idx;
+                    selectedRootIdx = null;
+                    cutHistory = [];
+                    currentPolys = [];
+                    clearCutSelection();
+                    renderNetGridUI();
+                    buildCurrentModel(false);
+                }
+
+                function setBaseFace(faceIdx) {
+                    selectedRootIdx = faceIdx;
+                    buildCurrentModel(true);
+                    showToast(`Yüz #${faceIdx + 1} sabit taban yapıldı`);
+                }
+
+                function resetBaseFace() {
+                    selectedRootIdx = null;
+                    buildCurrentModel(true);
+                    showToast('Varsayılan tabana dönüldü');
+                }
+
+                function toggleCutMode() {
+                    cutMode = !cutMode;
+                    if (cutMode) {
+                        if (foldFactor > 0.01) {
+                            isPlaying = false;
+                            targetFold = 0;
+                        }
+                        clearHover();
+                    } else {
+                        clearCutSelection();
+                    }
+                    updateCutUI();
+                }
+
+                function undoCutMove() {
+                    if (cutHistory.length === 0) return;
+                    const prev = cutHistory.pop();
+                    currentPolys = prev.polys;
+                    selectedRootIdx = prev.rootIdx;
+                    buildCurrentModel(false);
+                    showToast('Son kesme hamlesi geri alındı');
+                }
+
+                function resetToOriginalNet() {
+                    if (cutHistory.length === 0) return;
+                    cutHistory = [];
+                    currentPolys = [];
+                    selectedRootIdx = null;
+                    buildCurrentModel(false);
+                    showToast('Orijinal açınıma dönüldü');
+                }
+
+                // =====================================================================
+                // 13. OLAY DİNLEYİCİLERİ
+                // =====================================================================
+                document.getElementById('btn-cam-iso').addEventListener('click', () => setCameraPreset('iso'));
+                document.getElementById('btn-cam-top').addEventListener('click', () => setCameraPreset('top'));
+                document.getElementById('btn-cam-reset').addEventListener('click', () => setCameraPreset('iso'));
+                document.getElementById('spin-pill').addEventListener('click', stopAutoSpin);
+
+                document.getElementById('btn-reset-base').addEventListener('click', resetBaseFace);
+                document.getElementById('btn-cut-mode').addEventListener('click', toggleCutMode);
+                document.getElementById('btn-cut-undo').addEventListener('click', undoCutMove);
+                document.getElementById('btn-cut-reset').addEventListener('click', resetToOriginalNet);
+
+                document.getElementById('btn-fold-open').addEventListener('click', () => {
+                    isPlaying = false;
+                    targetFold = 0;
+                    updateFoldUI();
+                });
+                document.getElementById('btn-fold-close').addEventListener('click', () => {
+                    isPlaying = false;
+                    targetFold = 1;
+                    updateFoldUI();
+                });
+                document.getElementById('btn-fold-play').addEventListener('click', () => {
+                    targetFold = null;
+                    if (!isPlaying) {
+                        if (foldFactor >= 0.99) playDirection = -1;
+                        else if (foldFactor <= 0.01) playDirection = 1;
+                    }
+                    isPlaying = !isPlaying;
+                    updateFoldUI();
+                });
+                document.getElementById('fold-slider').addEventListener('input', e => {
+                    isPlaying = false;
+                    targetFold = null;
+                    foldFactor = parseFloat(e.target.value) / 100;
+                    applyFoldAngle(foldFactor);
+                    updateFoldUI();
+                });
+
+                document.getElementById('btn-clear-edges').addEventListener('click', () => {
+                    selectedPairIndices.clear();
+                    applyEdgeHighlighting();
+                    renderEdgePairsUI();
+                });
+
+                document.getElementById('chk-opposite-colors').addEventListener('change', e => {
+                    oppositeColorsEnabled = e.target.checked;
+                    renderNetGridUI();
+                    buildCurrentModel(true);
+                });
+                document.getElementById('chk-edge-labels').addEventListener('change', e => {
+                    showEdgeLabels = e.target.checked;
+                    applyEdgeHighlighting();
+                });
+                document.getElementById('chk-guide-arcs').addEventListener('change', e => {
+                    showGuideArcs = e.target.checked;
+                    updateGuideArcs();
+                });
+                document.getElementById('chk-transparent').addEventListener('change', e => {
+                    transparentFaces = e.target.checked;
+                    faceMeshes.forEach(m => {
+                        m.material.transparent = transparentFaces;
+                        m.material.opacity = transparentFaces ? 0.58 : 1.0;
+                        m.material.needsUpdate = true;
+                    });
+                });
+                document.getElementById('chk-base-label').addEventListener('change', e => {
+                    showBaseLabel = e.target.checked;
+                    if (baseLabelSprite) baseLabelSprite.visible = showBaseLabel;
+                });
+                document.getElementById('chk-click-base').addEventListener('change', e => {
+                    clickBaseEnabled = e.target.checked;
+                });
+                document.getElementById('chk-flick-spin').addEventListener('change', e => {
+                    flickSpinEnabled = e.target.checked;
+                    if (!flickSpinEnabled) stopAutoSpin();
+                });
+
+                // =====================================================================
+                // 14. ANİMASYON DÖNGÜSÜ
+                // =====================================================================
+                let lastFrameTime = performance.now();
+                function animate(now) {
+                    requestAnimationFrame(animate);
+                    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+                    lastFrameTime = now;
+
+                    // Sürekli dönme (Flick-to-Spin)
+                    if (camState.isAutoSpinning) {
+                        camState.targetTheta += camState.spinVelTheta * dt;
+                        camState.targetPhi += camState.spinVelPhi * dt;
+                        if (camState.targetPhi < 0.15) {
+                            camState.targetPhi = 0.15;
+                            camState.spinVelPhi = Math.abs(camState.spinVelPhi);
+                        } else if (camState.targetPhi > Math.PI - 0.15) {
+                            camState.targetPhi = Math.PI - 0.15;
+                            camState.spinVelPhi = -Math.abs(camState.spinVelPhi);
+                        }
+                    }
+
+                    // Yumuşak kamera takibi
+                    const damp = 1 - Math.exp(-12 * dt);
+                    camState.theta += (camState.targetTheta - camState.theta) * damp;
+                    camState.phi += (camState.targetPhi - camState.phi) * damp;
+                    camState.radius += (camState.targetRadius - camState.radius) * damp;
+                    camState.lookAt.lerp(camState.targetLookAt, damp);
+                    updateCameraPosition();
+
+                    // Katlama animasyonu
+                    if (isPlaying) {
+                        foldFactor += playDirection * dt * 0.45;
+                        if (foldFactor >= 1) {
+                            foldFactor = 1;
+                            isPlaying = false;
+                            playDirection = -1;
+                        } else if (foldFactor <= 0) {
+                            foldFactor = 0;
+                            isPlaying = false;
+                            playDirection = 1;
+                        }
+                        applyFoldAngle(foldFactor);
+                        updateFoldUI();
+                    } else if (targetFold !== null) {
+                        const diff = targetFold - foldFactor;
+                        if (Math.abs(diff) < 0.004) {
+                            foldFactor = targetFold;
+                            targetFold = null;
+                        } else {
+                            foldFactor += diff * Math.min(1, dt * 8);
+                        }
+                        applyFoldAngle(foldFactor);
+                        updateFoldUI();
+                    }
+
+                    renderer.render(scene, camera);
+                }
+
+                // =====================================================================
+                // 15. BAŞLATMA
+                // =====================================================================
+                initThree();
+                renderShapeTabsUI();
+                renderNetGridUI();
+                buildCurrentModel(false);
+                requestAnimationFrame(animate);
+
+            } catch (err) {
+                const overlay = document.getElementById('error-overlay');
+                const msg = document.getElementById('error-message');
+                if (overlay && msg) {
+                    msg.textContent = err && err.message ? err.message : String(err);
+                    overlay.classList.remove('hidden');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
