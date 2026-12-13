@@ -24,6 +24,7 @@
                         brand: {
                             50: '#eef2ff',
                             100: '#e0e7ff',
+                            400: '#818cf8',
                             500: '#6366f1',
                             600: '#4f46e5',
                             700: '#4338ca',
@@ -59,21 +60,8 @@
                 </div>
             </a>
 
-            <!-- Masaüstü Menü Linkleri (Telefonda Gizli) -->
-            <nav class="hidden md:flex items-center gap-2">
-                <a href="#oyunlar" class="px-3.5 py-1.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-all">
-                    Oyunlar
-                </a>
-                <a href="#siteler" class="px-3.5 py-1.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-all">
-                    Siteler
-                </a>
-                <a href="#takip" class="px-3.5 py-1.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-all">
-                    Ödev & Takip
-                </a>
-                <a href="#materyaller" class="px-3.5 py-1.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-all">
-                    Materyaller
-                </a>
-            </nav>
+            <!-- Masaüstü Menü Linkleri (Dinamik) -->
+            <nav id="desktopNav" class="hidden md:flex items-center gap-2"></nav>
 
             <!-- Mobil Menü Butonu (Hamburger) -->
             <button id="mobileMenuBtn" type="button" aria-label="Menüyü Aç/Kapat"
@@ -83,25 +71,8 @@
             </button>
         </div>
 
-        <!-- Mobil Açılır Menü Paneli -->
-        <div id="mobileDropdown" class="hidden md:hidden border-t border-slate-800/80 bg-slate-950/98 px-4 pt-3 pb-5 space-y-1.5 shadow-2xl">
-            <a href="#oyunlar" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
-                <i data-lucide="gamepad-2" class="w-4 h-4 text-emerald-400"></i>
-                <span>Matematik Oyunları</span>
-            </a>
-            <a href="#siteler" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
-                <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i>
-                <span>Matematik Siteleri</span>
-            </a>
-            <a href="#takip" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
-                <i data-lucide="clipboard-list" class="w-4 h-4 text-indigo-400"></i>
-                <span>Ödev & Takip</span>
-            </a>
-            <a href="#materyaller" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
-                <i data-lucide="folder-key" class="w-4 h-4 text-brand-400"></i>
-                <span>Ders Materyalleri</span>
-            </a>
-        </div>
+        <!-- Mobil Açılır Menü Paneli (Dinamik) -->
+        <div id="mobileDropdown" class="hidden md:hidden border-t border-slate-800/80 bg-slate-950/98 px-4 pt-3 pb-5 space-y-1.5 shadow-2xl"></div>
     </header>
 
     <!-- ANA İÇERİK -->
@@ -132,7 +103,7 @@
                 </p>
 
                 <div class="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto px-4 sm:px-0">
-                    <a href="#oyunlar" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-brand-500/30 transition-all flex items-center justify-center gap-2.5 hover:-translate-y-1">
+                    <a id="heroPrimaryBtn" href="#oyunlar" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-brand-500/30 transition-all flex items-center justify-center gap-2.5 hover:-translate-y-1">
                         <i data-lucide="gamepad-2" class="w-5 h-5"></i> Oyun Odasına Git
                     </a>
                     <a href="#materyaller" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-extrabold text-sm sm:text-base backdrop-blur-md transition-all flex items-center justify-center gap-2.5 hover:-translate-y-1">
@@ -141,79 +112,19 @@
                 </div>
             </div>
 
-            <a href="#oyunlar" class="relative z-10 pt-4 flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors group cursor-pointer">
+            <a id="heroScrollBtn" href="#oyunlar" class="relative z-10 pt-4 flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors group cursor-pointer">
                 <span class="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase opacity-70 group-hover:opacity-100">Aşağı Kaydır</span>
                 <i data-lucide="chevron-down" class="w-4 h-4 sm:w-5 sm:h-5 animate-bounce"></i>
             </a>
         </section>
 
-        <!-- GRUPLANMIŞ BÖLÜMLER ALANI (DİNAMİK) -->
+        <!-- GRUPLANMIŞ BÖLÜMLER ALANI -->
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-10 sm:space-y-12 relative z-20">
 
-            <!-- 1. GRUP: EĞİTSEL MATEMATİK OYUNLARI -->
-            <section id="oyunlar" class="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-2">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-xs shrink-0">
-                            <i data-lucide="gamepad-2" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Matematik Oyun Odası</h2>
-                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Aktif</span>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-0.5">Akıllı tahta ve mobil cihazlarla tam uyumlu eğitsel matematik oyunları</p>
-                        </div>
-                    </div>
-                    <span id="oyunlarCount" class="text-xs font-semibold text-slate-400 self-start sm:self-center"></span>
-                </div>
+            <!-- DİNAMİK BÖLÜMLER (E-Tablodaki "Bolumler" ve "Icerikler" sekmelerinden otomatik çizilir) -->
+            <div id="dynamicSectionsContainer" class="space-y-10 sm:space-y-12"></div>
 
-                <div id="oyunlarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-            </section>
-
-            <!-- 2. GRUP: MATEMATİK SİTELERİ & İNTERAKTİF ARAÇLAR -->
-            <section id="siteler" class="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-2">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center shadow-xs shrink-0">
-                            <i data-lucide="globe" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Matematik Siteleri & İnteraktif Araçlar</h2>
-                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">Dijital Kütüphane</span>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-0.5">Akıllı tahtada, ders anlatımlarında ve somut modellemelerde kullanılan etkileşimli platformlar</p>
-                        </div>
-                    </div>
-                    <span id="sitelerCount" class="text-xs font-semibold text-slate-400 self-start sm:self-center"></span>
-                </div>
-
-                <div id="sitelerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-            </section>
-
-            <!-- 3. GRUP: ÖDEV & FORMLAR BÖLÜMÜ -->
-            <section id="takip" class="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-2">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-xs shrink-0">
-                            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Sınıf Takip & Formlar</h2>
-                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Düzenli Takip</span>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-0.5">Güncel ödev listesi, haftalık ödev kontrol tablosu, formlar ve sınıf araçları</p>
-                        </div>
-                    </div>
-                    <span id="takipCount" class="text-xs font-semibold text-slate-400 self-start sm:self-center"></span>
-                </div>
-
-                <div id="takipGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-            </section>
-
-            <!-- 4. GRUP: DERS MATERYALLERİ -->
+            <!-- SABİT BÖLÜM: ŞİFRELİ DERS MATERYALLERİ -->
             <section id="materyaller" class="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-sm relative overflow-hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-2">
                     <div class="flex items-center gap-3">
@@ -273,29 +184,41 @@
         </div>
     </footer>
 
-    <!-- DİNAMİK GOOGLE E-TABLO İÇERİK MOTORU (JSONP - CORS HATASIZ & ANLIK) -->
+    <!-- TAM DİNAMİK GOOGLE E-TABLO MOTORU (BOLUMLER + ICERIKLER / JSONP) -->
     <script>
         const SHEET_ID = "1P9lr9rrSSA3O_ZMSio0TkRDAFidGMVIy2FjJjL--91A";
-        const SHEET_NAME = "Icerikler";
-        const CACHE_KEY = "ms_icerikler_cache_v2";
-        const DEFAULT_HEADERS = ["Bolum", "Sira", "Aktif", "Baslik", "Aciklama", "Etiket", "AltBilgi", "Link", "YeniSekme", "Renk", "Ikon", "ButonMetni"];
+        const BOLUMLER_SHEET = "Bolumler";
+        const ICERIKLER_SHEET = "Icerikler";
+
+        const CACHE_KEY_BOLUMLER = "ms_bolumler_cache_v3";
+        const CACHE_KEY_ICERIKLER = "ms_icerikler_cache_v3";
+
+        const BOLUM_HEADERS = ["Kod", "Sira", "Aktif", "MenuAdi", "MobilMenuAdi", "Baslik", "AltBaslik", "Rozet", "SayacBirimi", "KartTipi", "Renk", "Ikon"];
+        const ICERIK_HEADERS = ["Bolum", "Sira", "Aktif", "Baslik", "Aciklama", "Etiket", "AltBilgi", "Link", "YeniSekme", "Renk", "Ikon", "ButonMetni"];
 
         // Renk haritası (Tailwind CDN'in tüm sınıfları sorunsuz üretmesi için tam sınıf adları)
         const COLOR_MAP = {
-            purple:  { b3: "hover:border-purple-300",  b4: "hover:border-purple-400",  badge: "text-purple-700 bg-purple-50",   tBadge: "bg-purple-100/70 text-purple-800 border-purple-200/60",   iconBox: "bg-purple-100 text-purple-700",   hoverText: "group-hover:text-purple-600",  hoverTextDark: "group-hover:text-purple-700",  hoverBg: "group-hover:bg-purple-600",  text: "text-purple-600" },
-            rose:    { b3: "hover:border-rose-300",    b4: "hover:border-rose-400",    badge: "text-rose-700 bg-rose-50",       tBadge: "bg-rose-100/70 text-rose-800 border-rose-200/60",         iconBox: "bg-rose-100 text-rose-700",       hoverText: "group-hover:text-rose-600",    hoverTextDark: "group-hover:text-rose-700",    hoverBg: "group-hover:bg-rose-600",    text: "text-rose-600" },
-            amber:   { b3: "hover:border-amber-300",   b4: "hover:border-amber-400",   badge: "text-amber-700 bg-amber-50",     tBadge: "bg-amber-100/70 text-amber-800 border-amber-200/60",      iconBox: "bg-amber-100 text-amber-700",     hoverText: "group-hover:text-amber-600",   hoverTextDark: "group-hover:text-amber-700",   hoverBg: "group-hover:bg-amber-600",   text: "text-amber-600" },
-            cyan:    { b3: "hover:border-cyan-300",    b4: "hover:border-cyan-400",    badge: "text-cyan-700 bg-cyan-50",       tBadge: "bg-cyan-100/70 text-cyan-800 border-cyan-200/60",         iconBox: "bg-cyan-100 text-cyan-700",       hoverText: "group-hover:text-cyan-600",    hoverTextDark: "group-hover:text-cyan-700",    hoverBg: "group-hover:bg-cyan-600",    text: "text-cyan-600" },
-            indigo:  { b3: "hover:border-indigo-300",  b4: "hover:border-indigo-400",  badge: "text-indigo-700 bg-indigo-50",   tBadge: "bg-indigo-100/70 text-indigo-800 border-indigo-200/60",   iconBox: "bg-indigo-100 text-indigo-700",   hoverText: "group-hover:text-indigo-600",  hoverTextDark: "group-hover:text-indigo-700",  hoverBg: "group-hover:bg-indigo-600",  text: "text-indigo-600" },
-            emerald: { b3: "hover:border-emerald-300", b4: "hover:border-emerald-400", badge: "text-emerald-700 bg-emerald-50", tBadge: "bg-emerald-100/70 text-emerald-800 border-emerald-200/60", iconBox: "bg-emerald-100 text-emerald-700", hoverText: "group-hover:text-emerald-600", hoverTextDark: "group-hover:text-emerald-700", hoverBg: "group-hover:bg-emerald-600", text: "text-emerald-600" },
-            blue:    { b3: "hover:border-blue-300",    b4: "hover:border-blue-400",    badge: "text-blue-700 bg-blue-50",       tBadge: "bg-blue-100/70 text-blue-800 border-blue-200/60",         iconBox: "bg-blue-100 text-blue-700",       hoverText: "group-hover:text-blue-600",    hoverTextDark: "group-hover:text-blue-700",    hoverBg: "group-hover:bg-blue-600",    text: "text-blue-600" },
-            orange:  { b3: "hover:border-orange-300",  b4: "hover:border-orange-400",  badge: "text-orange-700 bg-orange-50",   tBadge: "bg-orange-100/70 text-orange-800 border-orange-200/60",   iconBox: "bg-orange-100 text-orange-700",   hoverText: "group-hover:text-orange-600",  hoverTextDark: "group-hover:text-orange-600",  hoverBg: "group-hover:bg-orange-600",  text: "text-orange-600" },
-            teal:    { b3: "hover:border-teal-300",    b4: "hover:border-teal-400",    badge: "text-teal-700 bg-teal-50",       tBadge: "bg-teal-100/70 text-teal-800 border-teal-200/60",         iconBox: "bg-teal-100 text-teal-700",       hoverText: "group-hover:text-teal-600",    hoverTextDark: "group-hover:text-teal-700",    hoverBg: "group-hover:bg-teal-600",    text: "text-teal-600" },
-            yellow:  { b3: "hover:border-yellow-300",  b4: "hover:border-yellow-400",  badge: "text-yellow-700 bg-yellow-50",   tBadge: "bg-yellow-100/70 text-yellow-800 border-yellow-200/60",   iconBox: "bg-yellow-100 text-yellow-700",   hoverText: "group-hover:text-yellow-600",  hoverTextDark: "group-hover:text-yellow-700",  hoverBg: "group-hover:bg-yellow-600",  text: "text-yellow-600" }
+            purple:  { secIcon: "bg-purple-50 text-purple-600",   secBadge: "bg-purple-100 text-purple-800",   mobileIcon: "text-purple-400",  b3: "hover:border-purple-300",  b4: "hover:border-purple-400",  badge: "text-purple-700 bg-purple-50",   tBadge: "bg-purple-100/70 text-purple-800 border-purple-200/60",   iconBox: "bg-purple-100 text-purple-700",   hoverText: "group-hover:text-purple-600",  hoverTextDark: "group-hover:text-purple-700",  hoverBg: "group-hover:bg-purple-600",  text: "text-purple-600" },
+            rose:    { secIcon: "bg-rose-50 text-rose-600",       secBadge: "bg-rose-100 text-rose-800",       mobileIcon: "text-rose-400",    b3: "hover:border-rose-300",    b4: "hover:border-rose-400",    badge: "text-rose-700 bg-rose-50",       tBadge: "bg-rose-100/70 text-rose-800 border-rose-200/60",         iconBox: "bg-rose-100 text-rose-700",       hoverText: "group-hover:text-rose-600",    hoverTextDark: "group-hover:text-rose-700",    hoverBg: "group-hover:bg-rose-600",    text: "text-rose-600" },
+            amber:   { secIcon: "bg-amber-50 text-amber-600",     secBadge: "bg-amber-100 text-amber-800",     mobileIcon: "text-amber-400",   b3: "hover:border-amber-300",   b4: "hover:border-amber-400",   badge: "text-amber-700 bg-amber-50",     tBadge: "bg-amber-100/70 text-amber-800 border-amber-200/60",      iconBox: "bg-amber-100 text-amber-700",     hoverText: "group-hover:text-amber-600",   hoverTextDark: "group-hover:text-amber-700",   hoverBg: "group-hover:bg-amber-600",   text: "text-amber-600" },
+            cyan:    { secIcon: "bg-cyan-50 text-cyan-600",       secBadge: "bg-cyan-100 text-cyan-800",       mobileIcon: "text-cyan-400",    b3: "hover:border-cyan-300",    b4: "hover:border-cyan-400",    badge: "text-cyan-700 bg-cyan-50",       tBadge: "bg-cyan-100/70 text-cyan-800 border-cyan-200/60",         iconBox: "bg-cyan-100 text-cyan-700",       hoverText: "group-hover:text-cyan-600",    hoverTextDark: "group-hover:text-cyan-700",    hoverBg: "group-hover:bg-cyan-600",    text: "text-cyan-600" },
+            indigo:  { secIcon: "bg-indigo-50 text-indigo-600",   secBadge: "bg-indigo-100 text-indigo-800",   mobileIcon: "text-indigo-400",  b3: "hover:border-indigo-300",  b4: "hover:border-indigo-400",  badge: "text-indigo-700 bg-indigo-50",   tBadge: "bg-indigo-100/70 text-indigo-800 border-indigo-200/60",   iconBox: "bg-indigo-100 text-indigo-700",   hoverText: "group-hover:text-indigo-600",  hoverTextDark: "group-hover:text-indigo-700",  hoverBg: "group-hover:bg-indigo-600",  text: "text-indigo-600" },
+            emerald: { secIcon: "bg-emerald-50 text-emerald-600", secBadge: "bg-emerald-100 text-emerald-800", mobileIcon: "text-emerald-400", b3: "hover:border-emerald-300", b4: "hover:border-emerald-400", badge: "text-emerald-700 bg-emerald-50", tBadge: "bg-emerald-100/70 text-emerald-800 border-emerald-200/60", iconBox: "bg-emerald-100 text-emerald-700", hoverText: "group-hover:text-emerald-600", hoverTextDark: "group-hover:text-emerald-700", hoverBg: "group-hover:bg-emerald-600", text: "text-emerald-600" },
+            blue:    { secIcon: "bg-blue-50 text-blue-600",       secBadge: "bg-blue-100 text-blue-800",       mobileIcon: "text-blue-400",    b3: "hover:border-blue-300",    b4: "hover:border-blue-400",    badge: "text-blue-700 bg-blue-50",       tBadge: "bg-blue-100/70 text-blue-800 border-blue-200/60",         iconBox: "bg-blue-100 text-blue-700",       hoverText: "group-hover:text-blue-600",    hoverTextDark: "group-hover:text-blue-700",    hoverBg: "group-hover:bg-blue-600",    text: "text-blue-600" },
+            orange:  { secIcon: "bg-orange-50 text-orange-600",   secBadge: "bg-orange-100 text-orange-800",   mobileIcon: "text-orange-400",  b3: "hover:border-orange-300",  b4: "hover:border-orange-400",  badge: "text-orange-700 bg-orange-50",   tBadge: "bg-orange-100/70 text-orange-800 border-orange-200/60",   iconBox: "bg-orange-100 text-orange-700",   hoverText: "group-hover:text-orange-600",  hoverTextDark: "group-hover:text-orange-600",  hoverBg: "group-hover:bg-orange-600",  text: "text-orange-600" },
+            teal:    { secIcon: "bg-teal-50 text-teal-600",       secBadge: "bg-teal-100 text-teal-800",       mobileIcon: "text-teal-400",    b3: "hover:border-teal-300",    b4: "hover:border-teal-400",    badge: "text-teal-700 bg-teal-50",       tBadge: "bg-teal-100/70 text-teal-800 border-teal-200/60",         iconBox: "bg-teal-100 text-teal-700",       hoverText: "group-hover:text-teal-600",    hoverTextDark: "group-hover:text-teal-700",    hoverBg: "group-hover:bg-teal-600",    text: "text-teal-600" },
+            yellow:  { secIcon: "bg-yellow-50 text-yellow-600",   secBadge: "bg-yellow-100 text-yellow-800",   mobileIcon: "text-yellow-400",  b3: "hover:border-yellow-300",  b4: "hover:border-yellow-400",  badge: "text-yellow-700 bg-yellow-50",   tBadge: "bg-yellow-100/70 text-yellow-800 border-yellow-200/60",   iconBox: "bg-yellow-100 text-yellow-700",   hoverText: "group-hover:text-yellow-600",  hoverTextDark: "group-hover:text-yellow-700",  hoverBg: "group-hover:bg-yellow-600",  text: "text-yellow-600" }
         };
 
-        // İnternet yoksa veya ilk yükleme anında devreye giren yedek liste
-        const FALLBACK_ITEMS = [
+        // Yedek Bölüm Listesi (İlk açılış ve çevrimdışı durum için)
+        const FALLBACK_BOLUMLER = [
+            { Kod: "oyunlar", Sira: 1, Aktif: "Evet", MenuAdi: "Oyunlar", MobilMenuAdi: "Matematik Oyunları", Baslik: "Matematik Oyun Odası", AltBaslik: "Akıllı tahta ve mobil cihazlarla tam uyumlu eğitsel matematik oyunları", Rozet: "Aktif", SayacBirimi: "Oyun", KartTipi: "oyun", Renk: "emerald", Ikon: "gamepad-2" },
+            { Kod: "siteler", Sira: 2, Aktif: "Evet", MenuAdi: "Siteler", MobilMenuAdi: "Matematik Siteleri", Baslik: "Matematik Siteleri & İnteraktif Araçlar", AltBaslik: "Akıllı tahtada, ders anlatımlarında ve somut modellemelerde kullanılan etkileşimli platformlar", Rozet: "Dijital Kütüphane", SayacBirimi: "Platform", KartTipi: "site", Renk: "cyan", Ikon: "globe" },
+            { Kod: "takip", Sira: 3, Aktif: "Evet", MenuAdi: "Ödev & Takip", MobilMenuAdi: "Ödev & Takip", Baslik: "Sınıf Takip & Formlar", AltBaslik: "Güncel ödev listesi, haftalık ödev kontrol tablosu, formlar ve sınıf araçları", Rozet: "Düzenli Takip", SayacBirimi: "Bağlantı", KartTipi: "takip", Renk: "indigo", Ikon: "clipboard-list" }
+        ];
+
+        // Yedek İçerik Listesi
+        const FALLBACK_ICERIKLER = [
             { Bolum: "oyunlar", Sira: 1, Aktif: "Evet", Baslik: "Çarpım Tablosu", Aciklama: "Adım adım çarpım tablosunu öğrenin, eksik olduğunuz sayıları test edin.", Etiket: "Ezber & Pratik", AltBilgi: "Bireysel", Link: "oyunlar/carpim-tablosu.html", YeniSekme: "Hayır", Renk: "purple", Ikon: "", ButonMetni: "Başla" },
             { Bolum: "oyunlar", Sira: 2, Aktif: "Evet", Baslik: "Çarpım Savaşları", Aciklama: "Çarpanları akıllıca seçip 3'lü dizilimi tamamlayarak tahtayı ele geçirin.", Etiket: "Strateji", AltBilgi: "2 Oyuncu", Link: "oyunlar/carpim-savaslari.html", YeniSekme: "Hayır", Renk: "rose", Ikon: "", ButonMetni: "Başla" },
             { Bolum: "oyunlar", Sira: 3, Aktif: "Evet", Baslik: "İki Kişilik Çarpma", Aciklama: "Aynı ekranda karşılıklı yarışarak doğru cevabı ilk basan puanı alır.", Etiket: "Karşılıklı Düello", AltBilgi: "2 Oyuncu", Link: "oyunlar/iki-kisilik-carpma.html", YeniSekme: "Hayır", Renk: "amber", Ikon: "", ButonMetni: "Başla" },
@@ -321,6 +244,9 @@
             { Bolum: "takip", Sira: 6, Aktif: "Evet", Baslik: "Canlı Sınav Saati", Aciklama: "Deneme sınavlarında ortak saat ve duyuru ekranı", Etiket: "Canlı Ekran", AltBilgi: "", Link: "saat.html", YeniSekme: "Hayır", Renk: "rose", Ikon: "clock", ButonMetni: "" }
         ];
 
+        let stateBolumler = FALLBACK_BOLUMLER;
+        let stateIcerikler = FALLBACK_ICERIKLER;
+
         function escapeHTML(str) {
             return String(str || "")
                 .replace(/&/g, "&amp;")
@@ -334,20 +260,30 @@
             return v === "evet" || v === "true" || v === "1" || v === "aktif";
         }
 
-        function renderAllSections(items) {
-            const activeItems = items
-                .filter(item => isYes(item.Aktif) && item.Baslik && item.Link)
-                .sort((a, b) => (Number(a.Sira) || 999) - (Number(b.Sira) || 999));
+        function parseGvizResponse(response, defaultHeaders) {
+            if (!response || response.status !== "ok" || !response.table) return [];
+            const cols = response.table.cols || [];
+            const headers = cols.map((col, idx) =>
+                (col.label && col.label.trim()) ? col.label.trim() : (defaultHeaders[idx] || `Col${idx}`)
+            );
+            return (response.table.rows || []).map(row => {
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    const cell = row.c && row.c[idx];
+                    obj[h] = (cell && cell.v !== null && cell.v !== undefined) ? String(cell.v).trim() : "";
+                });
+                return obj;
+            });
+        }
 
-            const oyunlar = activeItems.filter(i => String(i.Bolum).trim().toLowerCase() === "oyunlar");
-            const siteler = activeItems.filter(i => String(i.Bolum).trim().toLowerCase() === "siteler");
-            const takip   = activeItems.filter(i => String(i.Bolum).trim().toLowerCase() === "takip");
+        function renderCardHTML(item, cardType) {
+            const c = COLOR_MAP[String(item.Renk).trim().toLowerCase()] || COLOR_MAP.indigo;
+            const external = isYes(item.YeniSekme);
+            const targetAttr = external ? 'target="_blank" rel="noopener noreferrer"' : 'rel="noopener noreferrer"';
+            const arrowIcon = external ? "arrow-up-right" : "arrow-right";
 
-            // 1. Oyunlar
-            document.getElementById("oyunlarCount").textContent = `${oyunlar.length} Oyun`;
-            document.getElementById("oyunlarGrid").innerHTML = oyunlar.map(item => {
-                const c = COLOR_MAP[String(item.Renk).trim().toLowerCase()] || COLOR_MAP.indigo;
-                const targetAttr = isYes(item.YeniSekme) ? 'target="_blank" rel="noopener noreferrer"' : '';
+            // 1. Oyun Tipi (3 sütunlu butonlu kart)
+            if (cardType === "oyun") {
                 const btnLabel = escapeHTML(item.ButonMetni || "Başla");
                 return `
                     <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 ${c.b3} transition-all shadow-xs flex flex-col justify-between group">
@@ -364,39 +300,10 @@
                         </a>
                     </div>
                 `;
-            }).join("");
+            }
 
-            // 2. Siteler & İnteraktif Araçlar
-            document.getElementById("sitelerCount").textContent = `${siteler.length} Platform`;
-            document.getElementById("sitelerGrid").innerHTML = siteler.map(item => {
-                const c = COLOR_MAP[String(item.Renk).trim().toLowerCase()] || COLOR_MAP.blue;
-                const external = isYes(item.YeniSekme);
-                const targetAttr = external ? 'target="_blank" rel="noopener noreferrer"' : '';
-                const arrowIcon = external ? "arrow-up-right" : "arrow-right";
-                const footerText = escapeHTML(item.ButonMetni || (external ? "Siteye Git →" : "Uygulamayı Aç →"));
-                return `
-                    <a href="${escapeHTML(item.Link)}" ${targetAttr}
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 ${c.b4} transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold ${c.badge} px-2 py-0.5 rounded">${escapeHTML(item.Etiket)}</span>
-                                <i data-lucide="${arrowIcon}" class="w-4 h-4 text-slate-400 ${c.hoverText} transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base ${c.hoverText} transition-colors">${escapeHTML(item.Baslik)}</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHTML(item.Aciklama)}</p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold ${c.text} flex items-center gap-1">${footerText}</span>
-                    </a>
-                `;
-            }).join("");
-
-            // 3. Sınıf Takip & Formlar
-            document.getElementById("takipCount").textContent = `${takip.length} Bağlantı`;
-            document.getElementById("takipGrid").innerHTML = takip.map(item => {
-                const c = COLOR_MAP[String(item.Renk).trim().toLowerCase()] || COLOR_MAP.indigo;
-                const external = isYes(item.YeniSekme);
-                const targetAttr = external ? 'target="_blank" rel="noopener noreferrer"' : 'rel="noopener noreferrer"';
-                const arrowIcon = external ? "arrow-up-right" : "arrow-right";
+            // 2. Takip Tipi (2 sütunlu ikonlu yatay kart)
+            if (cardType === "takip") {
                 const iconName = escapeHTML(item.Ikon || "link");
                 return `
                     <a href="${escapeHTML(item.Link)}" ${targetAttr}
@@ -416,71 +323,178 @@
                         <i data-lucide="${arrowIcon}" class="w-5 h-5 text-slate-400 ${c.hoverText} transition-colors shrink-0"></i>
                     </a>
                 `;
+            }
+
+            // 3. Site Tipi (4 sütunlu link kartı - varsayılan)
+            const footerText = escapeHTML(item.ButonMetni || (external ? "Siteye Git →" : "Uygulamayı Aç →"));
+            return `
+                <a href="${escapeHTML(item.Link)}" ${targetAttr}
+                   class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 ${c.b4} transition-all shadow-xs flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold ${c.badge} px-2 py-0.5 rounded">${escapeHTML(item.Etiket)}</span>
+                            <i data-lucide="${arrowIcon}" class="w-4 h-4 text-slate-400 ${c.hoverText} transition-colors"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base ${c.hoverText} transition-colors">${escapeHTML(item.Baslik)}</h3>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHTML(item.Aciklama)}</p>
+                    </div>
+                    <span class="mt-4 text-[11px] font-semibold ${c.text} flex items-center gap-1">${footerText}</span>
+                </a>
+            `;
+        }
+
+        function getGridClass(cardType) {
+            if (cardType === "oyun") return "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
+            if (cardType === "takip") return "grid grid-cols-1 sm:grid-cols-2 gap-4";
+            return "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
+        }
+
+        function renderPage() {
+            const activeBolumler = stateBolumler
+                .filter(b => isYes(b.Aktif) && b.Kod && b.Baslik)
+                .sort((a, b) => (Number(a.Sira) || 999) - (Number(b.Sira) || 999));
+
+            const activeIcerikler = stateIcerikler
+                .filter(i => isYes(i.Aktif) && i.Baslik && i.Link)
+                .sort((a, b) => (Number(a.Sira) || 999) - (Number(b.Sira) || 999));
+
+            // Hero kaydırma hedefini ilk aktif bölüme bağla
+            if (activeBolumler.length > 0) {
+                const firstId = `#${encodeURIComponent(activeBolumler[0].Kod.trim())}`;
+                const scrollBtn = document.getElementById("heroScrollBtn");
+                if (scrollBtn) scrollBtn.setAttribute("href", firstId);
+            }
+
+            // 1. Masaüstü Üst Menü
+            const desktopNav = document.getElementById("desktopNav");
+            desktopNav.innerHTML = activeBolumler.map(b => `
+                <a href="#${escapeHTML(b.Kod.trim())}" class="px-3.5 py-1.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-all">
+                    ${escapeHTML(b.MenuAdi || b.Baslik)}
+                </a>
+            `).join("") + `
+                <a href="#materyaller" class="px-3.5 py-1.5 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-all">
+                    Materyaller
+                </a>
+            `;
+
+            // 2. Mobil Açılır Menü
+            const mobileDropdown = document.getElementById("mobileDropdown");
+            mobileDropdown.innerHTML = activeBolumler.map(b => {
+                const c = COLOR_MAP[String(b.Renk).trim().toLowerCase()] || COLOR_MAP.indigo;
+                const iconName = escapeHTML(b.Ikon || "layers");
+                return `
+                    <a href="#${escapeHTML(b.Kod.trim())}" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
+                        <i data-lucide="${iconName}" class="w-4 h-4 ${c.mobileIcon}"></i>
+                        <span>${escapeHTML(b.MobilMenuAdi || b.MenuAdi || b.Baslik)}</span>
+                    </a>
+                `;
+            }).join("") + `
+                <a href="#materyaller" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
+                    <i data-lucide="folder-key" class="w-4 h-4 text-brand-400"></i>
+                    <span>Ders Materyalleri</span>
+                </a>
+            `;
+
+            // 3. Dinamik Bölümler ve Kartlar
+            const container = document.getElementById("dynamicSectionsContainer");
+            container.innerHTML = activeBolumler.map(b => {
+                const kod = b.Kod.trim().toLowerCase();
+                const items = activeIcerikler.filter(i => String(i.Bolum).trim().toLowerCase() === kod);
+                const c = COLOR_MAP[String(b.Renk).trim().toLowerCase()] || COLOR_MAP.indigo;
+                const cardType = String(b.KartTipi || "site").trim().toLowerCase();
+                const iconName = escapeHTML(b.Ikon || "layers");
+                const unit = escapeHTML(b.SayacBirimi || "İçerik");
+
+                const cardsHTML = items.length > 0
+                    ? items.map(item => renderCardHTML(item, cardType)).join("")
+                    : `<p class="text-xs text-slate-400 col-span-full py-2">Bu bölümde henüz aktif içerik bulunmuyor.</p>`;
+
+                return `
+                    <section id="${escapeHTML(b.Kod.trim())}" class="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl ${c.secIcon} flex items-center justify-center shadow-xs shrink-0">
+                                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h2 class="text-base sm:text-xl font-extrabold text-slate-900">${escapeHTML(b.Baslik)}</h2>
+                                        ${b.Rozet ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${c.secBadge}">${escapeHTML(b.Rozet)}</span>` : ""}
+                                    </div>
+                                    ${b.AltBaslik ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHTML(b.AltBaslik)}</p>` : ""}
+                                </div>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-400 self-start sm:self-center">${items.length} ${unit}</span>
+                        </div>
+
+                        <div class="${getGridClass(cardType)}">
+                            ${cardsHTML}
+                        </div>
+                    </section>
+                `;
             }).join("");
 
             lucide.createIcons();
         }
 
-        // JSONP geri çağırma fonksiyonu (Google veriyi doğrudan bu fonksiyona gönderir)
-        window.msSheetCallback = function(response) {
+        // JSONP Callback 1: Bolumler
+        window.msBolumlerCallback = function(response) {
             try {
-                if (!response || response.status !== "ok" || !response.table) {
-                    console.warn("⚠️ Google E-Tablo yanıtı geçersiz.");
-                    return;
-                }
-
-                const cols = response.table.cols || [];
-                const headers = cols.map((col, idx) =>
-                    (col.label && col.label.trim()) ? col.label.trim() : (DEFAULT_HEADERS[idx] || `Col${idx}`)
-                );
-
-                const freshItems = (response.table.rows || [])
-                    .map(row => {
-                        const obj = {};
-                        headers.forEach((h, idx) => {
-                            const cell = row.c && row.c[idx];
-                            obj[h] = (cell && cell.v !== null && cell.v !== undefined) ? String(cell.v).trim() : "";
-                        });
-                        return obj;
-                    })
-                    .filter(item => item.Baslik && item.Link);
-
-                if (freshItems.length > 0) {
-                    localStorage.setItem(CACHE_KEY, JSON.stringify(freshItems));
-                    renderAllSections(freshItems);
-                    console.log("✅ Google E-Tablo'dan güncel veri çekildi:", freshItems.length, "kayıt");
+                const fresh = parseGvizResponse(response, BOLUM_HEADERS).filter(b => b.Kod && b.Baslik);
+                if (fresh.length > 0) {
+                    stateBolumler = fresh;
+                    localStorage.setItem(CACHE_KEY_BOLUMLER, JSON.stringify(fresh));
+                    renderPage();
+                    console.log("✅ Bölümler güncellendi:", fresh.length, "bölüm");
                 }
             } catch (err) {
-                console.error("❌ E-Tablo verisi işlenemedi:", err);
+                console.error("❌ Bölümler işlenemedi:", err);
             }
         };
 
-        function initDynamicContent() {
-            // 1. Önbellekten veya yedek listeden anında çiz
-            let initialData = FALLBACK_ITEMS;
+        // JSONP Callback 2: Icerikler
+        window.msIceriklerCallback = function(response) {
             try {
-                const cached = localStorage.getItem(CACHE_KEY);
-                if (cached) {
-                    const parsedCache = JSON.parse(cached);
-                    if (Array.isArray(parsedCache) && parsedCache.length > 0) {
-                        initialData = parsedCache;
-                    }
+                const fresh = parseGvizResponse(response, ICERIK_HEADERS).filter(i => i.Baslik && i.Link);
+                if (fresh.length > 0) {
+                    stateIcerikler = fresh;
+                    localStorage.setItem(CACHE_KEY_ICERIKLER, JSON.stringify(fresh));
+                    renderPage();
+                    console.log("✅ İçerikler güncellendi:", fresh.length, "kayıt");
                 }
-            } catch (e) {}
-            renderAllSections(initialData);
+            } catch (err) {
+                console.error("❌ İçerikler işlenemedi:", err);
+            }
+        };
 
-            // 2. Arka planda CORS'a takılmadan Google E-Tablo'dan güncel veriyi çek
-            if (!SHEET_ID) return;
-
+        function loadSheetJSONP(sheetName, callbackName) {
             const script = document.createElement("script");
-            script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:msSheetCallback&sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&t=${Date.now()}`;
+            script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${callbackName}&sheet=${encodeURIComponent(sheetName)}&headers=1&t=${Date.now()}`;
             script.onerror = function() {
-                console.error("❌ E-Tablo yüklenemedi. Paylaşım ayarının 'Bağlantıya sahip olan herkes: Görüntüleyen' olduğunu kontrol edin.");
+                console.error(`❌ "${sheetName}" sekmesi yüklenemedi. Paylaşım ayarının 'Bağlantıya sahip olan herkes: Görüntüleyen' olduğunu kontrol edin.`);
             };
             document.body.appendChild(script);
         }
 
-        initDynamicContent();
+        function initDynamicSite() {
+            // 1. Önbellekten veya yedekten anında çiz
+            try {
+                const cachedB = JSON.parse(localStorage.getItem(CACHE_KEY_BOLUMLER) || "null");
+                if (Array.isArray(cachedB) && cachedB.length > 0) stateBolumler = cachedB;
+
+                const cachedI = JSON.parse(localStorage.getItem(CACHE_KEY_ICERIKLER) || "null");
+                if (Array.isArray(cachedI) && cachedI.length > 0) stateIcerikler = cachedI;
+            } catch (e) {}
+
+            renderPage();
+
+            // 2. Arka planda her iki sekmeyi eşzamanlı çek
+            if (!SHEET_ID) return;
+            loadSheetJSONP(BOLUMLER_SHEET, "msBolumlerCallback");
+            loadSheetJSONP(ICERIKLER_SHEET, "msIceriklerCallback");
+        }
+
+        initDynamicSite();
     </script>
 
     <!-- Mobil Hamburger Menü & Apps Script Entegrasyonu -->
