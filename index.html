@@ -7,8 +7,6 @@
     <meta property="og:title" content="Matematik Sokağı | Barış Bozkurt">
     <meta property="og:description" content="Eğlenceli ders ve etkileşim portalı, matematik oyunları ve ödev takip sistemi.">
     <meta property="og:url" content="https://www.matematiksokagi.com.tr/">
-    
-    <!-- Sadece görsel URL'si ve boyutlar kalsın (type etiketini kaldırın) -->
     <meta property="og:image" content="https://www.matematiksokagi.com.tr/og-image.png">
     <meta property="og:image:secure_url" content="https://www.matematiksokagi.com.tr/og-image.png">
     <meta property="og:image:width" content="512">
@@ -54,7 +52,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <!-- Logo & İsim -->
             <a href="index.html" class="flex items-center gap-3 group">
-                <img src="favicon.png" alt="Matematik Sokağı Logo" class="w-10 h-10 rounded-full shadow-md object-cover border border-slate-700">    
+                <img src="favicon.png" alt="Matematik Sokağı Logo" class="w-10 h-10 rounded-full shadow-md object-cover border border-slate-700">
                 <div>
                     <span class="text-base sm:text-lg font-bold text-white tracking-tight block leading-tight">Matematik Sokağı</span>
                     <span class="text-xs text-slate-400 font-medium block">Barış Bozkurt</span>
@@ -85,7 +83,7 @@
             </button>
         </div>
 
-        <!-- Mobil Açılır Menü Paneli (Aşağı Doğru Açılır) -->
+        <!-- Mobil Açılır Menü Paneli -->
         <div id="mobileDropdown" class="hidden md:hidden border-t border-slate-800/80 bg-slate-950/98 px-4 pt-3 pb-5 space-y-1.5 shadow-2xl">
             <a href="#oyunlar" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
                 <i data-lucide="gamepad-2" class="w-4 h-4 text-emerald-400"></i>
@@ -111,15 +109,12 @@
 
         <!-- 2. TAM EKRAN HERO / SAYI UZAYI BÖLÜMÜ -->
         <section class="relative min-h-[calc(100vh-4rem)] min-h-[calc(100dvh-4rem)] flex flex-col justify-between items-center py-8 sm:py-12 px-4 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden border-b border-slate-800/80">
-            <!-- Arka Plan Sayı Uzayı Canlı Canvas'ı -->
             <canvas id="mathSpaceCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-            <!-- Arka Plan Işık Efekti -->
             <div class="absolute inset-0 overflow-hidden pointer-events-none opacity-25 z-0">
                 <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] sm:w-[800px] h-[350px] sm:h-[500px] bg-gradient-to-r from-brand-600 via-indigo-500 to-purple-600 blur-[130px] rounded-full"></div>
             </div>
 
-            <!-- Dengeleme Boşluğu -->
             <div class="w-full h-2 sm:h-4"></div>
 
             <div class="max-w-3xl mx-auto text-center relative z-10 flex flex-col items-center my-auto w-full">
@@ -127,16 +122,15 @@
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-400"></i>
                     <span>Eğlenceli Ders ve Etkileşim Portalı</span>
                 </div>
-                
+
                 <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.15] text-white">
                     Matematik Sokağı'na <br class="hidden sm:inline">Hoş Geldiniz
                 </h1>
-                
+
                 <p class="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-slate-300 max-w-xl mx-auto leading-relaxed font-normal px-2">
                     Hemen bir matematik oyunuyla hız kazanın, haftalık ödev takiplerine göz atın veya şifrenizle sınıf Drive arşivinize erişin.
                 </p>
 
-                <!-- Aksiyon Butonları -->
                 <div class="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto px-4 sm:px-0">
                     <a href="#oyunlar" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-brand-500/30 transition-all flex items-center justify-center gap-2.5 hover:-translate-y-1">
                         <i data-lucide="gamepad-2" class="w-5 h-5"></i> Oyun Odasına Git
@@ -147,14 +141,13 @@
                 </div>
             </div>
 
-            <!-- Aşağı Kaydır İpucu İkonu -->
             <a href="#oyunlar" class="relative z-10 pt-4 flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors group cursor-pointer">
                 <span class="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase opacity-70 group-hover:opacity-100">Aşağı Kaydır</span>
                 <i data-lucide="chevron-down" class="w-4 h-4 sm:w-5 sm:h-5 animate-bounce"></i>
             </a>
         </section>
 
-        <!-- GRUPLANMIŞ BÖLÜMLER ALANI -->
+        <!-- GRUPLANMIŞ BÖLÜMLER ALANI (DİNAMİK) -->
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-10 sm:space-y-12 relative z-20">
 
             <!-- 1. GRUP: EĞİTSEL MATEMATİK OYUNLARI -->
@@ -172,116 +165,13 @@
                             <p class="text-xs text-slate-500 mt-0.5">Akıllı tahta ve mobil cihazlarla tam uyumlu eğitsel matematik oyunları</p>
                         </div>
                     </div>
-                    <span class="text-xs font-semibold text-slate-400 self-start sm:self-center">6 Oyun</span>
+                    <span id="oyunlarCount" class="text-xs font-semibold text-slate-400 self-start sm:self-center"></span>
                 </div>
 
-                <!-- Oyun Kartları -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Oyun 1: Çarpım Tablosu -->
-                    <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-brand-300 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">Ezber & Pratik</span>
-                                <span class="text-[11px] text-slate-400">Bireysel</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-brand-600 transition-colors">Çarpım Tablosu</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Adım adım çarpım tablosunu öğrenin, eksik olduğunuz sayıları test edin.
-                            </p>
-                        </div>
-                        <a href="oyunlar/carpim-tablosu.html" class="mt-5 w-full py-2.5 px-3 rounded-xl bg-slate-900 group-hover:bg-brand-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="play" class="w-3.5 h-3.5"></i> Başla
-                        </a>
-                    </div>
-
-                    <!-- Oyun 2: Çarpım Savaşları -->
-                    <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-rose-300 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">Strateji</span>
-                                <span class="text-[11px] text-slate-400">2 Oyuncu</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-rose-600 transition-colors">Çarpım Savaşları</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Çarpanları akıllıca seçip 3'lü dizilimi tamamlayarak tahtayı ele geçirin.
-                            </p>
-                        </div>
-                        <a href="oyunlar/carpim-savaslari.html" class="mt-5 w-full py-2.5 px-3 rounded-xl bg-slate-900 group-hover:bg-rose-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="play" class="w-3.5 h-3.5"></i> Başla
-                        </a>
-                    </div>
-
-                    <!-- Oyun 3: İki Kişilik Çarpma -->
-                    <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-amber-300 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Karşılıklı Düello</span>
-                                <span class="text-[11px] text-slate-400">2 Oyuncu</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-amber-600 transition-colors">İki Kişilik Çarpma</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Aynı ekranda karşılıklı yarışarak doğru cevabı ilk basan puanı alır.
-                            </p>
-                        </div>
-                        <a href="oyunlar/iki-kisilik-carpma.html" class="mt-5 w-full py-2.5 px-3 rounded-xl bg-slate-900 group-hover:bg-amber-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="play" class="w-3.5 h-3.5"></i> Başla
-                        </a>
-                    </div>
-
-                    <!-- Oyun 4: Matematik XOX -->
-                    <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-cyan-300 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded">Strateji</span>
-                                <span class="text-[11px] text-slate-400">2 Oyuncu</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-cyan-600 transition-colors">Matematik XOX</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Hamle yapmak için kutudaki matematik sorusunu doğru yanıtlayın.
-                            </p>
-                        </div>
-                        <a href="oyunlar/xox.html" class="mt-5 w-full py-2.5 px-3 rounded-xl bg-slate-900 group-hover:bg-cyan-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="play" class="w-3.5 h-3.5"></i> Başla
-                        </a>
-                    </div>
-
-                    <!-- Oyun 5: Toplama Alıştırmaları -->
-                    <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Hızlı İşlem</span>
-                                <span class="text-[11px] text-slate-400">10'lu & Serbest</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-brand-600 transition-colors">Toplama Alıştırmaları</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                10'a tamamlama ve zihinden hızlı toplama hızlandırma egzersizleri.
-                            </p>
-                        </div>
-                        <a href="oyunlar/toplama.html" class="mt-5 w-full py-2.5 px-3 rounded-xl bg-slate-900 group-hover:bg-brand-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="play" class="w-3.5 h-3.5"></i> Başla
-                        </a>
-                    </div>
-
-                    <!-- Oyun 6: Bölme & Çıkarma -->
-                    <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-emerald-300 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Zihinden İşlem</span>
-                                <span class="text-[11px] text-slate-400">Temel Düzey</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-emerald-600 transition-colors">Bölme & Çıkarma</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Kalanlı bölme ve zihinden eksiltme pratikleri.
-                            </p>
-                        </div>
-                        <a href="oyunlar/bolme-cikarma.html" class="mt-5 w-full py-2.5 px-3 rounded-xl bg-slate-900 group-hover:bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="play" class="w-3.5 h-3.5"></i> Başla
-                        </a>
-                    </div>
-                </div>
+                <div id="oyunlarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </section>
 
-            <!-- YENİ BÖLÜM: MATEMATİK SİTELERİ & İNTERAKTİF ARAÇLAR (OYUNLARIN HEMEN ALTINDA) -->
+            <!-- 2. GRUP: MATEMATİK SİTELERİ & İNTERAKTİF ARAÇLAR -->
             <section id="siteler" class="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-2">
                     <div class="flex items-center gap-3">
@@ -296,154 +186,10 @@
                             <p class="text-xs text-slate-500 mt-0.5">Akıllı tahtada, ders anlatımlarında ve somut modellemelerde kullanılan etkileşimli platformlar</p>
                         </div>
                     </div>
-                    <span class="text-xs font-semibold text-slate-400 self-start sm:self-center">9 Platform</span>
+                    <span id="sitelerCount" class="text-xs font-semibold text-slate-400 self-start sm:self-center"></span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- 1. Mathigon Polypad -->
-                    <a href="https://tr.mathigon.org/polypad" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-amber-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Manipülatif</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-amber-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-amber-600 transition-colors">Mathigon (Polypad)</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Sanal kesir çubukları, cebir karoları, tangram ve geometri tuvali.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-amber-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-
-                    <!-- 2. GeoGebra Geometri -->
-                    <a href="https://www.geogebra.org/geometry" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-blue-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Geometri & Ölçüm</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-blue-600 transition-colors">GeoGebra Geometri</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Dinamik açıölçer, pergel, cetvel ve şekil çizim araçları.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-blue-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-
-                    <!-- 3. 3B Geometrik Cisim Açınımları -->
-                    <a href="geometrikcisimleracinimlari.html"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-orange-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded">3B Geometri</span>
-                                <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-orange-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-orange-600 transition-colors">3B Geometrik Açınımlar</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Küp ve prizmaların 25 farklı açınımını 3B inceleyin, yüz kesip yeni açınımlar oluşturun.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-orange-600 flex items-center gap-1">Uygulamayı Aç →</span>
-                    </a>
-
-                    <!-- 4. Desmos -->
-                    <a href="https://www.desmos.com/calculator?lang=tr" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Grafik & Koordinat</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-emerald-600 transition-colors">Desmos Grafik</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Hızlı koordinat sistemi, doğrusal ilişkiler ve grafik çizimleri.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-emerald-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-
-                    <!-- 5. The Math Learning Center -->
-                    <a href="https://www.mathlearningcenter.org/apps" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Geoboard & Kesir</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-indigo-600 transition-colors">Math Learning Center</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Lastikli geometri tahtası (geoboard), sayı doğrusu ve kesir modelleri.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-indigo-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-
-                    <!-- 6. Didax Sanal Manipülatifler -->
-                    <a href="https://www.didax.com/math/virtual-manipulatives.html" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-teal-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">Cebir & Terazi</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-teal-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-teal-600 transition-colors">Didax Manipülatifler</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Denklem dengesi terazisi, sayma pulları ve cebir karoları.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-teal-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-
-                    <!-- 7. PhET Simülasyonları -->
-                    <a href="https://phet.colorado.edu/tr/simulations/browse?subjects=math" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-purple-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">Simülasyon</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-purple-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-purple-600 transition-colors">PhET Simülasyonları</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Alan, kesirler ve oran-orantı konularında etkileşimli deneyler.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-purple-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-
-                    <!-- 8. Wheel of Names (Çarkıfelek) -->
-                    <a href="https://wheelofnames.com/tr" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-yellow-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-yellow-700 bg-yellow-50 px-2 py-0.5 rounded">Sınıf Aracı</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-yellow-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-yellow-600 transition-colors">Wheel of Names</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Sınıf içi soru çözümü veya öğrenci seçimi için interaktif çark.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-yellow-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-
-                    <!-- 9. Toy Theater Araçları -->
-                    <a href="https://toytheater.com/category/teacher-tools/math-tools/" target="_blank" rel="noopener noreferrer"
-                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-rose-400 transition-all shadow-xs flex flex-col justify-between group">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">Hızlı Araçlar</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-400 group-hover:text-rose-600 transition-colors"></i>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base group-hover:text-rose-600 transition-colors">Toy Theater</h3>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                                Zar atma, saat simülasyonları ve taban blokları araçları.
-                            </p>
-                        </div>
-                        <span class="mt-4 text-[11px] font-semibold text-rose-600 flex items-center gap-1">Siteye Git →</span>
-                    </a>
-                </div>
+                <div id="sitelerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
             </section>
 
             <!-- 3. GRUP: ÖDEV & FORMLAR BÖLÜMÜ -->
@@ -461,136 +207,10 @@
                             <p class="text-xs text-slate-500 mt-0.5">Güncel ödev listesi, haftalık ödev kontrol tablosu, formlar ve sınıf araçları</p>
                         </div>
                     </div>
-                    <span class="text-xs font-semibold text-slate-400 self-start sm:self-center">6 Bağlantı</span>
+                    <span id="takipCount" class="text-xs font-semibold text-slate-400 self-start sm:self-center"></span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- 1. Güncel Ödev Listesi-->
-                    <a href="odevler.html" rel="noopener noreferrer"
-                       class="group p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-orange-400 transition-all shadow-xs flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                                <i data-lucide="calendar-clock" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 group-hover:text-orange-600 transition-colors text-sm sm:text-base">Güncel Ödev Listesi</h3>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-100/70 text-orange-800 border border-orange-200/60">Öğrenci No</span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5">Verilen ödevler ve son teslim tarihleri</p>
-                            </div>
-                        </div>
-                        <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400 group-hover:text-orange-600 transition-colors"></i>
-                    </a>
-
-                    <!-- 2. Ödev Kontrol Listesi -->
-                    <a href="https://docs.google.com/spreadsheets/d/1GcwtImaLIB3Qw36oTzy13Ec-eDRMWDObWSTb6kn9BRY/edit?gid=55073469#gid=55073469" target="_blank" rel="noopener noreferrer"
-                       class="group p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 transition-all shadow-xs flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                                <i data-lucide="check-square" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 group-hover:text-emerald-700 transition-colors text-sm sm:text-base">Ödev Kontrol Listesi</h3>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100/70 text-emerald-800 border border-emerald-200/60">E-Tablo</span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5">Haftalık ödev artı/eksi durum tablosu</p>
-                            </div>
-                        </div>
-                        <i data-lucide="arrow-up-right" class="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-colors"></i>
-                    </a>
-
-                    <!-- 7/D Kitap Okuma Formu -->
-                    <a href="kitapokuma.html" rel="noopener noreferrer"
-                       class="group p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-purple-400 transition-all shadow-xs flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                                <i data-lucide="book-open" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 group-hover:text-purple-700 transition-colors text-sm sm:text-base">Kitap Okuma Formu</h3>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-100/70 text-purple-800 border border-purple-200/60">Form Sayfası</span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5">Okunan kitap ve sayfa sayısı bildirim formu</p>
-                            </div>
-                        </div>
-                        <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400 group-hover:text-purple-600 transition-colors"></i>
-                    </a>
-
-                    <!-- Ödev Teslim Formu -->
-                    <a href="odevteslim.html" rel="noopener noreferrer"
-                       class="group p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-blue-400 transition-all shadow-xs flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                                <i data-lucide="file-check-2" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 group-hover:text-blue-700 transition-colors text-sm sm:text-base">
-                                        Ödev Teslim Formu
-                                    </h3>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100/70 text-blue-800 border border-blue-200/60">
-                                        Form Sayfası
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    Öğrencilerin ödevlerini teslim etmek için kullanacağı form
-                                </p>
-                            </div>
-                        </div>
-                        <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400 group-hover:text-blue-600 transition-colors"></i>
-                    </a>
-
-                    <!-- Sınıf Oturma Planı -->
-                    <a href="oturmaplani.html" rel="noopener noreferrer"
-                       class="group p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-amber-400 transition-all shadow-xs flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                                <i data-lucide="layout-grid" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 group-hover:text-amber-700 transition-colors text-sm sm:text-base">
-                                        Sınıf Oturma Planı
-                                    </h3>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100/70 text-amber-800 border border-amber-200/60">
-                                        Yerleşim Düzeni
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    Güncel sınıf sıra ve oturma düzeni şeması
-                                </p>
-                            </div>
-                        </div>
-                        <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400 group-hover:text-amber-600 transition-colors"></i>
-                    </a>
-
-                    <!-- Canlı Saat & Sınav Ekranı -->
-                    <a href="saat.html" rel="noopener noreferrer"
-                       class="group p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-rose-400 transition-all shadow-xs flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                                <i data-lucide="clock" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="font-bold text-slate-900 group-hover:text-rose-700 transition-colors text-sm sm:text-base">
-                                        Canlı Sınav Saati
-                                    </h3>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100/70 text-rose-800 border border-rose-200/60">
-                                        Canlı Ekran
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    Deneme sınavlarında ortak saat ve duyuru ekranı
-                                </p>
-                            </div>
-                        </div>
-                        <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400 group-hover:text-rose-600 transition-colors"></i>
-                    </a>
-                </div>
+                <div id="takipGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
             </section>
 
             <!-- 4. GRUP: DERS MATERYALLERİ -->
@@ -611,7 +231,6 @@
                     <span class="text-xs font-semibold text-slate-400 self-start sm:self-center">Google Drive</span>
                 </div>
 
-                <!-- Form Kartı -->
                 <div class="bg-gradient-to-r from-slate-50 via-indigo-50/40 to-slate-50 rounded-2xl p-5 sm:p-7 border border-slate-200/80">
                     <div class="max-w-xl">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900">Sınıf Şifresi ile Klasörü Aç</h3>
@@ -619,7 +238,6 @@
                             Öğretmeniniz tarafından paylaşılan sınıf şifrenizi girerek ilgili ders çalışma kağıtları ve materyallere ulaşabilirsiniz.
                         </p>
 
-                        <!-- Şifre Giriş Formu -->
                         <form id="driveAccessForm" onsubmit="handleDriveAccess(event)" class="mt-5 flex flex-col sm:flex-row gap-2.5">
                             <div class="relative flex-1">
                                 <i data-lucide="key" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -655,11 +273,218 @@
         </div>
     </footer>
 
-    <!-- Lucide İkonları, Mobil Hamburger Menü & Apps Script Entegrasyonu -->
+    <!-- DİNAMİK GOOGLE E-TABLO İÇERİK MOTORU (JSONP - CORS HATASIZ & ANLIK) -->
     <script>
-        lucide.createIcons();
+        const SHEET_ID = "1P9lr9rrSSA3O_ZMSio0TkRDAFidGMVIy2FjJjL--91A";
+        const SHEET_NAME = "Icerikler";
+        const CACHE_KEY = "ms_icerikler_cache_v2";
+        const DEFAULT_HEADERS = ["Bolum", "Sira", "Aktif", "Baslik", "Aciklama", "Etiket", "AltBilgi", "Link", "YeniSekme", "Renk", "Ikon", "ButonMetni"];
 
-        // Mobil Menü Aç/Kapat Yönetimi
+        // Renk haritası (Tailwind CDN'in tüm sınıfları sorunsuz üretmesi için tam sınıf adları)
+        const COLOR_MAP = {
+            purple:  { b3: "hover:border-purple-300",  b4: "hover:border-purple-400",  badge: "text-purple-700 bg-purple-50",   tBadge: "bg-purple-100/70 text-purple-800 border-purple-200/60",   iconBox: "bg-purple-100 text-purple-700",   hoverText: "group-hover:text-purple-600",  hoverTextDark: "group-hover:text-purple-700",  hoverBg: "group-hover:bg-purple-600",  text: "text-purple-600" },
+            rose:    { b3: "hover:border-rose-300",    b4: "hover:border-rose-400",    badge: "text-rose-700 bg-rose-50",       tBadge: "bg-rose-100/70 text-rose-800 border-rose-200/60",         iconBox: "bg-rose-100 text-rose-700",       hoverText: "group-hover:text-rose-600",    hoverTextDark: "group-hover:text-rose-700",    hoverBg: "group-hover:bg-rose-600",    text: "text-rose-600" },
+            amber:   { b3: "hover:border-amber-300",   b4: "hover:border-amber-400",   badge: "text-amber-700 bg-amber-50",     tBadge: "bg-amber-100/70 text-amber-800 border-amber-200/60",      iconBox: "bg-amber-100 text-amber-700",     hoverText: "group-hover:text-amber-600",   hoverTextDark: "group-hover:text-amber-700",   hoverBg: "group-hover:bg-amber-600",   text: "text-amber-600" },
+            cyan:    { b3: "hover:border-cyan-300",    b4: "hover:border-cyan-400",    badge: "text-cyan-700 bg-cyan-50",       tBadge: "bg-cyan-100/70 text-cyan-800 border-cyan-200/60",         iconBox: "bg-cyan-100 text-cyan-700",       hoverText: "group-hover:text-cyan-600",    hoverTextDark: "group-hover:text-cyan-700",    hoverBg: "group-hover:bg-cyan-600",    text: "text-cyan-600" },
+            indigo:  { b3: "hover:border-indigo-300",  b4: "hover:border-indigo-400",  badge: "text-indigo-700 bg-indigo-50",   tBadge: "bg-indigo-100/70 text-indigo-800 border-indigo-200/60",   iconBox: "bg-indigo-100 text-indigo-700",   hoverText: "group-hover:text-indigo-600",  hoverTextDark: "group-hover:text-indigo-700",  hoverBg: "group-hover:bg-indigo-600",  text: "text-indigo-600" },
+            emerald: { b3: "hover:border-emerald-300", b4: "hover:border-emerald-400", badge: "text-emerald-700 bg-emerald-50", tBadge: "bg-emerald-100/70 text-emerald-800 border-emerald-200/60", iconBox: "bg-emerald-100 text-emerald-700", hoverText: "group-hover:text-emerald-600", hoverTextDark: "group-hover:text-emerald-700", hoverBg: "group-hover:bg-emerald-600", text: "text-emerald-600" },
+            blue:    { b3: "hover:border-blue-300",    b4: "hover:border-blue-400",    badge: "text-blue-700 bg-blue-50",       tBadge: "bg-blue-100/70 text-blue-800 border-blue-200/60",         iconBox: "bg-blue-100 text-blue-700",       hoverText: "group-hover:text-blue-600",    hoverTextDark: "group-hover:text-blue-700",    hoverBg: "group-hover:bg-blue-600",    text: "text-blue-600" },
+            orange:  { b3: "hover:border-orange-300",  b4: "hover:border-orange-400",  badge: "text-orange-700 bg-orange-50",   tBadge: "bg-orange-100/70 text-orange-800 border-orange-200/60",   iconBox: "bg-orange-100 text-orange-700",   hoverText: "group-hover:text-orange-600",  hoverTextDark: "group-hover:text-orange-600",  hoverBg: "group-hover:bg-orange-600",  text: "text-orange-600" },
+            teal:    { b3: "hover:border-teal-300",    b4: "hover:border-teal-400",    badge: "text-teal-700 bg-teal-50",       tBadge: "bg-teal-100/70 text-teal-800 border-teal-200/60",         iconBox: "bg-teal-100 text-teal-700",       hoverText: "group-hover:text-teal-600",    hoverTextDark: "group-hover:text-teal-700",    hoverBg: "group-hover:bg-teal-600",    text: "text-teal-600" },
+            yellow:  { b3: "hover:border-yellow-300",  b4: "hover:border-yellow-400",  badge: "text-yellow-700 bg-yellow-50",   tBadge: "bg-yellow-100/70 text-yellow-800 border-yellow-200/60",   iconBox: "bg-yellow-100 text-yellow-700",   hoverText: "group-hover:text-yellow-600",  hoverTextDark: "group-hover:text-yellow-700",  hoverBg: "group-hover:bg-yellow-600",  text: "text-yellow-600" }
+        };
+
+        // İnternet yoksa veya ilk yükleme anında devreye giren yedek liste
+        const FALLBACK_ITEMS = [
+            { Bolum: "oyunlar", Sira: 1, Aktif: "Evet", Baslik: "Çarpım Tablosu", Aciklama: "Adım adım çarpım tablosunu öğrenin, eksik olduğunuz sayıları test edin.", Etiket: "Ezber & Pratik", AltBilgi: "Bireysel", Link: "oyunlar/carpim-tablosu.html", YeniSekme: "Hayır", Renk: "purple", Ikon: "", ButonMetni: "Başla" },
+            { Bolum: "oyunlar", Sira: 2, Aktif: "Evet", Baslik: "Çarpım Savaşları", Aciklama: "Çarpanları akıllıca seçip 3'lü dizilimi tamamlayarak tahtayı ele geçirin.", Etiket: "Strateji", AltBilgi: "2 Oyuncu", Link: "oyunlar/carpim-savaslari.html", YeniSekme: "Hayır", Renk: "rose", Ikon: "", ButonMetni: "Başla" },
+            { Bolum: "oyunlar", Sira: 3, Aktif: "Evet", Baslik: "İki Kişilik Çarpma", Aciklama: "Aynı ekranda karşılıklı yarışarak doğru cevabı ilk basan puanı alır.", Etiket: "Karşılıklı Düello", AltBilgi: "2 Oyuncu", Link: "oyunlar/iki-kisilik-carpma.html", YeniSekme: "Hayır", Renk: "amber", Ikon: "", ButonMetni: "Başla" },
+            { Bolum: "oyunlar", Sira: 4, Aktif: "Evet", Baslik: "Matematik XOX", Aciklama: "Hamle yapmak için kutudaki matematik sorusunu doğru yanıtlayın.", Etiket: "Strateji", AltBilgi: "2 Oyuncu", Link: "oyunlar/xox.html", YeniSekme: "Hayır", Renk: "cyan", Ikon: "", ButonMetni: "Başla" },
+            { Bolum: "oyunlar", Sira: 5, Aktif: "Evet", Baslik: "Toplama Alıştırmaları", Aciklama: "10'a tamamlama ve zihinden hızlı toplama hızlandırma egzersizleri.", Etiket: "Hızlı İşlem", AltBilgi: "10'lu & Serbest", Link: "oyunlar/toplama.html", YeniSekme: "Hayır", Renk: "indigo", Ikon: "", ButonMetni: "Başla" },
+            { Bolum: "oyunlar", Sira: 6, Aktif: "Evet", Baslik: "Bölme & Çıkarma", Aciklama: "Kalanlı bölme ve zihinden eksiltme pratikleri.", Etiket: "Zihinden İşlem", AltBilgi: "Temel Düzey", Link: "oyunlar/bolme-cikarma.html", YeniSekme: "Hayır", Renk: "emerald", Ikon: "", ButonMetni: "Başla" },
+
+            { Bolum: "siteler", Sira: 1, Aktif: "Evet", Baslik: "Mathigon (Polypad)", Aciklama: "Sanal kesir çubukları, cebir karoları, tangram ve geometri tuvali.", Etiket: "Manipülatif", AltBilgi: "", Link: "https://tr.mathigon.org/polypad", YeniSekme: "Evet", Renk: "amber", Ikon: "", ButonMetni: "Siteye Git →" },
+            { Bolum: "siteler", Sira: 2, Aktif: "Evet", Baslik: "GeoGebra Geometri", Aciklama: "Dinamik açıölçer, pergel, cetvel ve şekil çizim araçları.", Etiket: "Geometri & Ölçüm", AltBilgi: "", Link: "https://www.geogebra.org/geometry", YeniSekme: "Evet", Renk: "blue", Ikon: "", ButonMetni: "Siteye Git →" },
+            { Bolum: "siteler", Sira: 3, Aktif: "Evet", Baslik: "3B Geometrik Açınımlar", Aciklama: "Küp ve prizmaların 25 farklı açınımını 3B inceleyin, yüz kesip yeni açınımlar oluşturun.", Etiket: "3B Geometri", AltBilgi: "", Link: "geometrikcisimleracinimlari.html", YeniSekme: "Hayır", Renk: "orange", Ikon: "", ButonMetni: "Uygulamayı Aç →" },
+            { Bolum: "siteler", Sira: 4, Aktif: "Evet", Baslik: "Desmos Grafik", Aciklama: "Hızlı koordinat sistemi, doğrusal ilişkiler ve grafik çizimleri.", Etiket: "Grafik & Koordinat", AltBilgi: "", Link: "https://www.desmos.com/calculator?lang=tr", YeniSekme: "Evet", Renk: "emerald", Ikon: "", ButonMetni: "Siteye Git →" },
+            { Bolum: "siteler", Sira: 5, Aktif: "Evet", Baslik: "Math Learning Center", Aciklama: "Lastikli geometri tahtası (geoboard), sayı doğrusu ve kesir modelleri.", Etiket: "Geoboard & Kesir", AltBilgi: "", Link: "https://www.mathlearningcenter.org/apps", YeniSekme: "Evet", Renk: "indigo", Ikon: "", ButonMetni: "Siteye Git →" },
+            { Bolum: "siteler", Sira: 6, Aktif: "Evet", Baslik: "Didax Manipülatifler", Aciklama: "Denklem dengesi terazisi, sayma pulları ve cebir karoları.", Etiket: "Cebir & Terazi", AltBilgi: "", Link: "https://www.didax.com/math/virtual-manipulatives.html", YeniSekme: "Evet", Renk: "teal", Ikon: "", ButonMetni: "Siteye Git →" },
+            { Bolum: "siteler", Sira: 7, Aktif: "Evet", Baslik: "PhET Simülasyonları", Aciklama: "Alan, kesirler ve oran-orantı konularında etkileşimli deneyler.", Etiket: "Simülasyon", AltBilgi: "", Link: "https://phet.colorado.edu/tr/simulations/browse?subjects=math", YeniSekme: "Evet", Renk: "purple", Ikon: "", ButonMetni: "Siteye Git →" },
+            { Bolum: "siteler", Sira: 8, Aktif: "Evet", Baslik: "Wheel of Names", Aciklama: "Sınıf içi soru çözümü veya öğrenci seçimi için interaktif çark.", Etiket: "Sınıf Aracı", AltBilgi: "", Link: "https://wheelofnames.com/tr", YeniSekme: "Evet", Renk: "yellow", Ikon: "", ButonMetni: "Siteye Git →" },
+            { Bolum: "siteler", Sira: 9, Aktif: "Evet", Baslik: "Toy Theater", Aciklama: "Zar atma, saat simülasyonları ve taban blokları araçları.", Etiket: "Hızlı Araçlar", AltBilgi: "", Link: "https://toytheater.com/category/teacher-tools/math-tools/", YeniSekme: "Evet", Renk: "rose", Ikon: "", ButonMetni: "Siteye Git →" },
+
+            { Bolum: "takip", Sira: 1, Aktif: "Evet", Baslik: "Güncel Ödev Listesi", Aciklama: "Verilen ödevler ve son teslim tarihleri", Etiket: "Öğrenci No", AltBilgi: "", Link: "odevler.html", YeniSekme: "Hayır", Renk: "orange", Ikon: "calendar-clock", ButonMetni: "" },
+            { Bolum: "takip", Sira: 2, Aktif: "Evet", Baslik: "Ödev Kontrol Listesi", Aciklama: "Haftalık ödev artı/eksi durum tablosu", Etiket: "E-Tablo", AltBilgi: "", Link: "https://docs.google.com/spreadsheets/d/1GcwtImaLIB3Qw36oTzy13Ec-eDRMWDObWSTb6kn9BRY/edit?gid=55073469#gid=55073469", YeniSekme: "Evet", Renk: "emerald", Ikon: "check-square", ButonMetni: "" },
+            { Bolum: "takip", Sira: 3, Aktif: "Evet", Baslik: "Kitap Okuma Formu", Aciklama: "Okunan kitap ve sayfa sayısı bildirim formu", Etiket: "Form Sayfası", AltBilgi: "", Link: "kitapokuma.html", YeniSekme: "Hayır", Renk: "purple", Ikon: "book-open", ButonMetni: "" },
+            { Bolum: "takip", Sira: 4, Aktif: "Evet", Baslik: "Ödev Teslim Formu", Aciklama: "Öğrencilerin ödevlerini teslim etmek için kullanacağı form", Etiket: "Form Sayfası", AltBilgi: "", Link: "odevteslim.html", YeniSekme: "Hayır", Renk: "blue", Ikon: "file-check-2", ButonMetni: "" },
+            { Bolum: "takip", Sira: 5, Aktif: "Evet", Baslik: "Sınıf Oturma Planı", Aciklama: "Güncel sınıf sıra ve oturma düzeni şeması", Etiket: "Yerleşim Düzeni", AltBilgi: "", Link: "oturmaplani.html", YeniSekme: "Hayır", Renk: "amber", Ikon: "layout-grid", ButonMetni: "" },
+            { Bolum: "takip", Sira: 6, Aktif: "Evet", Baslik: "Canlı Sınav Saati", Aciklama: "Deneme sınavlarında ortak saat ve duyuru ekranı", Etiket: "Canlı Ekran", AltBilgi: "", Link: "saat.html", YeniSekme: "Hayır", Renk: "rose", Ikon: "clock", ButonMetni: "" }
+        ];
+
+        function escapeHTML(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function isYes(val) {
+            const v = String(val || "").trim().toLowerCase();
+            return v === "evet" || v === "true" || v === "1" || v === "aktif";
+        }
+
+        function renderAllSections(items) {
+            const activeItems = items
+                .filter(item => isYes(item.Aktif) && item.Baslik && item.Link)
+                .sort((a, b) => (Number(a.Sira) || 999) - (Number(b.Sira) || 999));
+
+            const oyunlar = activeItems.filter(i => String(i.Bolum).trim().toLowerCase() === "oyunlar");
+            const siteler = activeItems.filter(i => String(i.Bolum).trim().toLowerCase() === "siteler");
+            const takip   = activeItems.filter(i => String(i.Bolum).trim().toLowerCase() === "takip");
+
+            // 1. Oyunlar
+            document.getElementById("oyunlarCount").textContent = `${oyunlar.length} Oyun`;
+            document.getElementById("oyunlarGrid").innerHTML = oyunlar.map(item => {
+                const c = COLOR_MAP[String(item.Renk).trim().toLowerCase()] || COLOR_MAP.indigo;
+                const targetAttr = isYes(item.YeniSekme) ? 'target="_blank" rel="noopener noreferrer"' : '';
+                const btnLabel = escapeHTML(item.ButonMetni || "Başla");
+                return `
+                    <div class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 ${c.b3} transition-all shadow-xs flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold ${c.badge} px-2 py-0.5 rounded">${escapeHTML(item.Etiket)}</span>
+                                <span class="text-[11px] text-slate-400">${escapeHTML(item.AltBilgi)}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base ${c.hoverText} transition-colors">${escapeHTML(item.Baslik)}</h3>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHTML(item.Aciklama)}</p>
+                        </div>
+                        <a href="${escapeHTML(item.Link)}" ${targetAttr} class="mt-5 w-full py-2.5 px-3 rounded-xl bg-slate-900 ${c.hoverBg} text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i> ${btnLabel}
+                        </a>
+                    </div>
+                `;
+            }).join("");
+
+            // 2. Siteler & İnteraktif Araçlar
+            document.getElementById("sitelerCount").textContent = `${siteler.length} Platform`;
+            document.getElementById("sitelerGrid").innerHTML = siteler.map(item => {
+                const c = COLOR_MAP[String(item.Renk).trim().toLowerCase()] || COLOR_MAP.blue;
+                const external = isYes(item.YeniSekme);
+                const targetAttr = external ? 'target="_blank" rel="noopener noreferrer"' : '';
+                const arrowIcon = external ? "arrow-up-right" : "arrow-right";
+                const footerText = escapeHTML(item.ButonMetni || (external ? "Siteye Git →" : "Uygulamayı Aç →"));
+                return `
+                    <a href="${escapeHTML(item.Link)}" ${targetAttr}
+                       class="p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 ${c.b4} transition-all shadow-xs flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold ${c.badge} px-2 py-0.5 rounded">${escapeHTML(item.Etiket)}</span>
+                                <i data-lucide="${arrowIcon}" class="w-4 h-4 text-slate-400 ${c.hoverText} transition-colors"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base ${c.hoverText} transition-colors">${escapeHTML(item.Baslik)}</h3>
+                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHTML(item.Aciklama)}</p>
+                        </div>
+                        <span class="mt-4 text-[11px] font-semibold ${c.text} flex items-center gap-1">${footerText}</span>
+                    </a>
+                `;
+            }).join("");
+
+            // 3. Sınıf Takip & Formlar
+            document.getElementById("takipCount").textContent = `${takip.length} Bağlantı`;
+            document.getElementById("takipGrid").innerHTML = takip.map(item => {
+                const c = COLOR_MAP[String(item.Renk).trim().toLowerCase()] || COLOR_MAP.indigo;
+                const external = isYes(item.YeniSekme);
+                const targetAttr = external ? 'target="_blank" rel="noopener noreferrer"' : 'rel="noopener noreferrer"';
+                const arrowIcon = external ? "arrow-up-right" : "arrow-right";
+                const iconName = escapeHTML(item.Ikon || "link");
+                return `
+                    <a href="${escapeHTML(item.Link)}" ${targetAttr}
+                       class="group p-5 bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 ${c.b4} transition-all shadow-xs flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl ${c.iconBox} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
+                                <i data-lucide="${iconName}" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-slate-900 ${c.hoverTextDark} transition-colors text-sm sm:text-base">${escapeHTML(item.Baslik)}</h3>
+                                    ${item.Etiket ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${c.tBadge} border">${escapeHTML(item.Etiket)}</span>` : ""}
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(item.Aciklama)}</p>
+                            </div>
+                        </div>
+                        <i data-lucide="${arrowIcon}" class="w-5 h-5 text-slate-400 ${c.hoverText} transition-colors shrink-0"></i>
+                    </a>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        // JSONP geri çağırma fonksiyonu (Google veriyi doğrudan bu fonksiyona gönderir)
+        window.msSheetCallback = function(response) {
+            try {
+                if (!response || response.status !== "ok" || !response.table) {
+                    console.warn("⚠️ Google E-Tablo yanıtı geçersiz.");
+                    return;
+                }
+
+                const cols = response.table.cols || [];
+                const headers = cols.map((col, idx) =>
+                    (col.label && col.label.trim()) ? col.label.trim() : (DEFAULT_HEADERS[idx] || `Col${idx}`)
+                );
+
+                const freshItems = (response.table.rows || [])
+                    .map(row => {
+                        const obj = {};
+                        headers.forEach((h, idx) => {
+                            const cell = row.c && row.c[idx];
+                            obj[h] = (cell && cell.v !== null && cell.v !== undefined) ? String(cell.v).trim() : "";
+                        });
+                        return obj;
+                    })
+                    .filter(item => item.Baslik && item.Link);
+
+                if (freshItems.length > 0) {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify(freshItems));
+                    renderAllSections(freshItems);
+                    console.log("✅ Google E-Tablo'dan güncel veri çekildi:", freshItems.length, "kayıt");
+                }
+            } catch (err) {
+                console.error("❌ E-Tablo verisi işlenemedi:", err);
+            }
+        };
+
+        function initDynamicContent() {
+            // 1. Önbellekten veya yedek listeden anında çiz
+            let initialData = FALLBACK_ITEMS;
+            try {
+                const cached = localStorage.getItem(CACHE_KEY);
+                if (cached) {
+                    const parsedCache = JSON.parse(cached);
+                    if (Array.isArray(parsedCache) && parsedCache.length > 0) {
+                        initialData = parsedCache;
+                    }
+                }
+            } catch (e) {}
+            renderAllSections(initialData);
+
+            // 2. Arka planda CORS'a takılmadan Google E-Tablo'dan güncel veriyi çek
+            if (!SHEET_ID) return;
+
+            const script = document.createElement("script");
+            script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:msSheetCallback&sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&t=${Date.now()}`;
+            script.onerror = function() {
+                console.error("❌ E-Tablo yüklenemedi. Paylaşım ayarının 'Bağlantıya sahip olan herkes: Görüntüleyen' olduğunu kontrol edin.");
+            };
+            document.body.appendChild(script);
+        }
+
+        initDynamicContent();
+    </script>
+
+    <!-- Mobil Hamburger Menü & Apps Script Entegrasyonu -->
+    <script>
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const mobileDropdown = document.getElementById('mobileDropdown');
         const menuIconClosed = document.getElementById('menuIconClosed');
@@ -700,7 +525,6 @@
                 return;
             }
 
-            // Tıklama anında sekmeyi hemen aç (Pop-up blocker'a takılmaz)
             const newTab = window.open('about:blank', '_blank');
 
             submitBtn.disabled = true;
@@ -717,15 +541,14 @@
                     statusMsg.textContent = "✓ Şifre doğru! Klasör açılıyor...";
                     statusMsg.className = "text-xs text-emerald-600 font-bold mt-3 min-h-[18px]";
                     sifreInput.value = "";
-                    
-                    // Açılan sekmeyi Drive klasörüne yönlendir
+
                     if (newTab) {
                         newTab.location.href = data.url;
                     } else {
                         window.location.href = data.url;
                     }
                 } else {
-                    if (newTab) newTab.close(); // Hatalıysa açılan boş sekmeyi kapat
+                    if (newTab) newTab.close();
                     statusMsg.textContent = "Hatalı şifre girdiniz. Lütfen tekrar deneyin.";
                     statusMsg.className = "text-xs text-rose-600 font-semibold mt-3 min-h-[18px]";
                     sifreInput.value = "";
@@ -743,7 +566,7 @@
         }
     </script>
 
-    <!-- SAYI UZAYI CANLI SİMÜLASYON MOTORU (STABİL, KİLİTLENMESİZ & AKICI) -->
+    <!-- SAYI UZAYI CANLI SİMÜLASYON MOTORU -->
     <script>
     (function() {
         const canvas = document.getElementById('mathSpaceCanvas');
@@ -770,11 +593,11 @@
                 this.x = (typeof x === 'number' && !isNaN(x)) ? x : Math.random() * (width || 800);
                 this.y = (typeof y === 'number' && !isNaN(y)) ? y : Math.random() * (height || 500);
                 this.value = value || basePrimes[Math.floor(Math.random() * basePrimes.length)];
-                
+
                 const speed = 0.7;
                 this.vx = (typeof vx === 'number' && !isNaN(vx)) ? vx : (Math.random() - 0.5) * speed;
                 this.vy = (typeof vy === 'number' && !isNaN(vy)) ? vy : (Math.random() - 0.5) * speed;
-                
+
                 this.updateRadius();
                 this.opacity = 0.38;
                 this.flash = 0;
@@ -788,21 +611,20 @@
                 this.x += this.vx;
                 this.y += this.vy;
 
-                // Duvar sınırları
-                if (this.x < this.radius) { 
-                    this.x = this.radius; 
-                    this.vx = Math.abs(this.vx); 
-                } else if (this.x > width - this.radius) { 
-                    this.x = width - this.radius; 
-                    this.vx = -Math.abs(this.vx); 
+                if (this.x < this.radius) {
+                    this.x = this.radius;
+                    this.vx = Math.abs(this.vx);
+                } else if (this.x > width - this.radius) {
+                    this.x = width - this.radius;
+                    this.vx = -Math.abs(this.vx);
                 }
 
-                if (this.y < this.radius) { 
-                    this.y = this.radius; 
-                    this.vy = Math.abs(this.vy); 
-                } else if (this.y > height - this.radius) { 
-                    this.y = height - this.radius; 
-                    this.vy = -Math.abs(this.vy); 
+                if (this.y < this.radius) {
+                    this.y = this.radius;
+                    this.vy = Math.abs(this.vy);
+                } else if (this.y > height - this.radius) {
+                    this.y = height - this.radius;
+                    this.vy = -Math.abs(this.vy);
                 }
 
                 if (this.flash > 0) this.flash -= 0.04;
@@ -906,11 +728,11 @@
                             p1.value = product;
                             p1.updateRadius();
                             p1.flash = 1;
-                            
+
                             const angle = Math.atan2(dy, dx);
                             p1.vx = Math.cos(angle) * 0.6;
                             p1.vy = Math.sin(angle) * 0.6;
-                            
+
                             toRemove.add(p2);
                         } else {
                             toRemove.add(p1);
