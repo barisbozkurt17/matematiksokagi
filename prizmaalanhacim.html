@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>7. Sınıf Prizma Laboratuvarı — Alan, Hacim, Minecraft Küp Deneyi ve Birim Dönüşümleri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        #top-bar {
+            height: 54px;
+            flex-shrink: 0;
+            background: #0f172a;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            gap: 8px;
+            z-index: 20;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+        }
+        #workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            min-height: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+        #left-panel {
+            width: 330px;
+            flex-shrink: 0;
+            height: 100%;
+            overflow-y: auto;
+            background: #f8fafc;
+            border-right: 1px solid #cbd5e1;
+            padding: 10px;
+        }
+        #stage-wrap {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: #bfe6ff;
+        }
+        #stage-wrap canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            touch-action: none;
+            user-select: none;
+            outline: none;
+        }
+        @media (max-width: 820px) {
+            #workspace { flex-direction: column-reverse; }
+            #left-panel {
+                width: 100%;
+                height: 45%;
+                border-right: none;
+                border-top: 1px solid #cbd5e1;
+            }
+            #stage-wrap { height: 55%; width: 100%; }
+        }
+        .tab-active {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+        }
+        .tab-inactive {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background: #334155;
+            color: #ffffff;
+        }
+        .mc-hotbar {
+            background: rgba(24, 24, 27, 0.9);
+            border: 3px solid #52525b;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 0 2px #09090b;
+        }
+        .mc-slot {
+            background: rgba(113, 113, 122, 0.45);
+            border: 2px solid #3f3f46;
+            transition: transform 0.1s ease, border-color 0.1s ease;
+        }
+        .mc-slot:hover { background: rgba(161, 161, 170, 0.6); }
+        .mc-slot-active {
+            border: 3px solid #ffffff !important;
+            background: rgba(255, 255, 255, 0.32) !important;
+            transform: scale(1.08);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+        }
+        .pixelated {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #e2e8f0; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+    </style>
+</head>
+<body>
+
+    <!-- ÜST BAR -->
+    <header id="top-bar">
+        <div class="flex items-center gap-2 shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-blue-600 flex items-center justify-center text-base font-black shadow">
+                🧊
+            </div>
+            <div class="hidden sm:block leading-tight">
+                <div class="text-xs sm:text-sm font-extrabold tracking-tight">7. Sınıf Prizma Laboratuvarı</div>
+                <div class="text-[10px] text-slate-300">Alan • Hacim • Minecraft Deneyi • Dönüşümler</div>
+            </div>
+        </div>
+
+        <nav class="flex items-center gap-1.5 overflow-x-auto py-1">
+            <button id="tab-mod1" class="tab-inactive px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">
+                📦 Mod 1: Yüzey Alanı &amp; Açınım
+            </button>
+            <button id="tab-mod2" class="tab-inactive px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">
+                🧊 Mod 2: Hacim &amp; Birim Küpler
+            </button>
+            <button id="tab-mod3" class="tab-active px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">
+                ⛏️ Mod 3: Minecraft Küp Deneyi
+            </button>
+            <button id="tab-mod4" class="tab-inactive px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">
+                📏 Mod 4: Birim Dönüşümleri
+            </button>
+        </nav>
+    </header>
+
+    <!-- ANA ÇALIŞMA ALANI -->
+    <div id="workspace">
+
+        <!-- SOL KONTROL PANELİ (330px) -->
+        <aside id="left-panel" class="custom-scroll space-y-2.5">
+
+            <!-- ================= MOD 1: YÜZEY ALANI & AÇINIM ================= -->
+            <div id="panel-mod1" class="hidden space-y-2.5">
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                    <h2 class="text-xs font-black text-slate-800 uppercase">Prizma Ayrıtları (1–10 br)</h2>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold"><span>En (a)</span><span id="val-m1-a" class="text-blue-600 font-black">6 br</span></div>
+                        <input id="slider-m1-a" type="range" min="1" max="10" step="1" value="6" class="w-full accent-blue-600 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold"><span>Boy (b)</span><span id="val-m1-b" class="text-orange-600 font-black">8 br</span></div>
+                        <input id="slider-m1-b" type="range" min="1" max="10" step="1" value="8" class="w-full accent-orange-500 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold"><span>Yükseklik (c)</span><span id="val-m1-c" class="text-emerald-600 font-black">3 br</span></div>
+                        <input id="slider-m1-c" type="range" min="1" max="10" step="1" value="3" class="w-full accent-emerald-600 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-black text-slate-800 uppercase">3D → 2D Kutu Açınımı</h2>
+                        <span id="val-unfold" class="text-xs font-black bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">%0</span>
+                    </div>
+                    <input id="slider-unfold" type="range" min="0" max="100" step="1" value="0" class="w-full accent-blue-600 cursor-pointer">
+                    <button id="btn-toggle-unfold" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold py-2 rounded-xl text-xs shadow transition">
+                        📦 Kutuyu Aç / Kapat (Animasyon)
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-3 shadow-md space-y-2">
+                    <h3 class="text-[11px] font-extrabold text-slate-300 uppercase">Yüzey Alanı: 2 × (En×Boy + En×Yük + Boy×Yük)</h3>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between bg-slate-800 rounded-xl px-2.5 py-1.5 border-l-4 border-blue-500">
+                            <span class="font-bold text-blue-300">Alt &amp; Üst (2·ab)</span>
+                            <span id="calc-m1-tb" class="font-mono font-bold">2×(6×8) = 96 br²</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-800 rounded-xl px-2.5 py-1.5 border-l-4 border-orange-500">
+                            <span class="font-bold text-orange-300">Ön &amp; Arka (2·ac)</span>
+                            <span id="calc-m1-fb" class="font-mono font-bold">2×(6×3) = 36 br²</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-800 rounded-xl px-2.5 py-1.5 border-l-4 border-emerald-500">
+                            <span class="font-bold text-emerald-300">Sağ &amp; Sol (2·bc)</span>
+                            <span id="calc-m1-lr" class="font-mono font-bold">2×(8×3) = 48 br²</span>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-700 flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-200">Toplam Yüzey Alanı:</span>
+                        <span id="calc-m1-total" class="text-lg font-black text-amber-400">180 br²</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Hacim (a × b × c):</span>
+                        <span id="calc-m1-vol" class="font-bold text-slate-200">144 br³</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= MOD 2: HACİM & BİRİM KÜPLER ================= -->
+            <div id="panel-mod2" class="hidden space-y-2.5">
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                    <h2 class="text-xs font-black text-slate-800 uppercase">Akvaryum Boyutları (1–10 br)</h2>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold"><span>En (a)</span><span id="val-m2-a" class="text-blue-600 font-black">6 br</span></div>
+                        <input id="slider-m2-a" type="range" min="1" max="10" step="1" value="6" class="w-full accent-blue-600 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold"><span>Boy (b)</span><span id="val-m2-b" class="text-blue-600 font-black">8 br</span></div>
+                        <input id="slider-m2-b" type="range" min="1" max="10" step="1" value="8" class="w-full accent-blue-600 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold"><span>Yükseklik (c)</span><span id="val-m2-c" class="text-blue-600 font-black">3 br</span></div>
+                        <input id="slider-m2-c" type="range" min="1" max="10" step="1" value="3" class="w-full accent-blue-600 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                    <h2 class="text-xs font-black text-slate-800 uppercase">Birim Küplerle Doldur</h2>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-m2-cube" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-extrabold py-2 rounded-xl text-xs shadow transition">+1 Küp</button>
+                        <button id="btn-m2-row" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold py-2 rounded-xl text-xs shadow transition">+1 Satır</button>
+                        <button id="btn-m2-layer" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold py-2 rounded-xl text-xs shadow transition">+1 Kat Çık</button>
+                        <button id="btn-m2-fill" class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold py-2 rounded-xl text-xs shadow transition">Tümünü Doldur</button>
+                    </div>
+                    <button id="btn-m2-clear" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-1.5 rounded-xl text-xs transition">🗑️ Boşalt</button>
+
+                    <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                        <label class="flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-xl px-2.5 py-2 cursor-pointer">
+                            <span class="text-xs font-extrabold text-indigo-950">💥 Patlatılmış Görünüm</span>
+                            <input id="toggle-m2-explode" type="checkbox" class="w-4 h-4 accent-indigo-600 cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-2 cursor-pointer">
+                            <span class="text-xs font-extrabold text-sky-950">🩻 Röntgen (Şeffaflık) Modu</span>
+                            <input id="toggle-m2-xray" type="checkbox" class="w-4 h-4 accent-sky-600 cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-3 shadow-md space-y-2">
+                    <div class="flex justify-between text-xs">
+                        <span class="font-extrabold text-slate-300 uppercase">Doluluk</span>
+                        <span id="calc-m2-count" class="font-black text-emerald-400">0 / 144 br³</span>
+                    </div>
+                    <div class="w-full bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                        <div id="bar-m2-fill" class="bg-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <div class="bg-slate-800 rounded-xl p-2 text-xs">
+                        <div class="text-slate-400 text-[11px]">Taban Alanı × Yükseklik = Hacim</div>
+                        <div id="calc-m2-formula" class="font-mono font-black text-amber-300 text-sm mt-0.5">(6 × 8) × 3 = 144 br³</div>
+                    </div>
+                    <button id="btn-m2-transfer" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black py-2 rounded-xl text-xs shadow transition">
+                        Mod 4'e Aktar (Birim Dönüşümü) →
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= MOD 3: MINECRAFT KÜP DENEYİ (VARSAYILAN) ================= -->
+            <div id="panel-mod3" class="space-y-2.5">
+                <!-- Canlı Sayaçlar -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+                        <div class="text-[10px] font-extrabold text-slate-500 uppercase">Hacim (br³)</div>
+                        <div class="flex items-baseline justify-between mt-0.5">
+                            <span id="m3-vol-cur" class="text-2xl font-black text-slate-900">0</span>
+                            <span id="m3-vol-delta" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Δ 0</span>
+                        </div>
+                        <div id="m3-vol-init" class="text-[10px] font-bold text-slate-500 mt-0.5">Başlangıç: 0 br³</div>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+                        <div class="text-[10px] font-extrabold text-slate-500 uppercase">Yüzey Alanı (br²)</div>
+                        <div class="flex items-baseline justify-between mt-0.5">
+                            <span id="m3-area-cur" class="text-2xl font-black text-slate-900">0</span>
+                            <span id="m3-area-delta" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Δ 0</span>
+                        </div>
+                        <div id="m3-area-init" class="text-[10px] font-bold text-slate-500 mt-0.5">Başlangıç: 0 br²</div>
+                    </div>
+                </div>
+
+                <!-- Son İşlem Analizi -->
+                <div class="bg-slate-900 text-slate-100 rounded-2xl p-2.5 shadow-md border border-slate-700">
+                    <div class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider mb-1">🔍 Son İşlem Analizi</div>
+                    <div id="m3-analysis-text" class="text-[11px] leading-relaxed font-medium text-slate-200">
+                        Başlamak için bir bloğa tıklayın veya hızlı deneylerden birini seçin.
+                    </div>
+                </div>
+
+                <!-- 5 Modlu Etkileşim Araç Çubuğu & Manuel Etiketleme -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm space-y-2">
+                    <div class="text-[11px] font-black text-slate-800 uppercase tracking-wider">🛠️ Etkileşim Araçları</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-tool-remove" class="bg-rose-600 text-white font-extrabold py-2 rounded-xl text-xs shadow ring-2 ring-rose-300 transition">⛏️ Kır (Sil)</button>
+                        <button id="btn-tool-add" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2 rounded-xl text-xs transition">🧱 Koy (Ekle)</button>
+                    </div>
+                    <div class="pt-1.5 border-t border-slate-200 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black text-slate-700 uppercase">🏷️ Yüzeye Manuel Etiket Bas</span>
+                            <button id="btn-clear-manual-tags" class="bg-slate-100 hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-slate-700 hover:text-rose-700 font-extrabold px-2 py-0.5 rounded-lg text-[10px] transition">
+                                🧹 Etiketleri Temizle
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="btn-tool-tag-plus" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold py-1.5 rounded-xl text-xs transition">🏷️ +1 Bas</button>
+                            <button id="btn-tool-tag-zero" class="bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 font-extrabold py-1.5 rounded-xl text-xs transition">🏷️ 0 Bas</button>
+                            <button id="btn-tool-tag-minus" class="bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 font-extrabold py-1.5 rounded-xl text-xs transition">🏷️ -1 Bas</button>
+                        </div>
+                        <div id="m3-manual-tag-stats" class="bg-slate-100 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-slate-700 text-center">
+                            <span class="text-emerald-700">+1: 0</span> | <span class="text-sky-700">0: 0</span> | <span class="text-rose-700">-1: 0</span> → <span class="text-slate-950 font-black">Net: 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Artış Sebebi Vurgulama Sistemi -->
+                <div class="bg-white border border-emerald-200 rounded-2xl p-2.5 shadow-sm space-y-1.5">
+                    <div class="text-[11px] font-black text-emerald-900 uppercase tracking-wider">🔎 Yeni Yüz Vurgusu (Artış Sebebi)</div>
+                    <button id="btn-hl-inc" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 transition">
+                        🟢 Sadece Artıranlar (+1)
+                    </button>
+                    <button id="btn-hl-both" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-950 transition">
+                        ⚖️ Dengeleyen (0) + Artıran (+1)
+                    </button>
+                    <button id="btn-hl-all" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 transition">
+                        🟡 Tüm Yeni Yüzler (Işıktaşı)
+                    </button>
+                    <label class="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1.5 cursor-pointer mt-1">
+                        <span class="text-[11px] font-extrabold text-rose-900">👻 Kaybolan / Kapanan Yüzü Göster (-1)</span>
+                        <input id="toggle-ghost-lost" type="checkbox" checked class="w-4 h-4 accent-rose-600 cursor-pointer">
+                    </label>
+                    <div class="pt-1.5 border-t border-emerald-200 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black text-emerald-900 uppercase tracking-wider">📌 Vurgu Kalıcılığı</span>
+                            <button id="btn-clear-auto-hl" class="bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-slate-700 hover:text-rose-700 font-extrabold px-2 py-0.5 rounded-lg text-[10px] transition">
+                                🧹 Vurguları Temizle
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button id="btn-persist-single" class="bg-emerald-600 text-white font-extrabold py-1.5 px-1.5 rounded-xl text-[11px] shadow-sm transition">
+                                🎯 Sadece Son İşlem
+                            </button>
+                            <button id="btn-persist-acc" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold py-1.5 px-1.5 rounded-xl text-[11px] transition">
+                                📚 İşlemleri Biriktir (Toplu)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hızlı Sınıf Deneyleri (3x3x3) -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm space-y-1.5">
+                    <h3 class="text-xs font-black text-slate-800 uppercase">⚡ Hızlı Sınıf Deneyleri (3×3×3)</h3>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-exp-corner" class="bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-xl p-1.5 text-left transition">
+                            <div class="text-[11px] font-black text-blue-900">Köşeden Çıkar</div>
+                            <div class="text-[10px] font-bold text-blue-700">ΔA: 0 • ΔH: -1</div>
+                        </button>
+                        <button id="btn-exp-edge" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl p-1.5 text-left transition">
+                            <div class="text-[11px] font-black text-amber-900">Ayrıt Ortasından</div>
+                            <div class="text-[10px] font-bold text-amber-700">ΔA: +2 • ΔH: -1</div>
+                        </button>
+                        <button id="btn-exp-face" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl p-1.5 text-left transition">
+                            <div class="text-[11px] font-black text-emerald-900">Yüzey Ortasından</div>
+                            <div class="text-[10px] font-bold text-emerald-700">ΔA: +4 • ΔH: -1</div>
+                        </button>
+                        <button id="btn-exp-add" class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 rounded-xl p-1.5 text-left transition">
+                            <div class="text-[11px] font-black text-indigo-900">Yüzeye Küp Ekle</div>
+                            <div class="text-[10px] font-bold text-indigo-700">ΔA: +4 • ΔH: +1</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Başlangıç Yapısı / Sıfırla -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm space-y-2">
+                    <h3 class="text-xs font-black text-slate-800 uppercase">🏠 Başlangıç Yapısı / Sıfırla</h3>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-preset-house" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-1.5 rounded-xl text-xs shadow-sm transition">🏠 Örnek Ev</button>
+                        <button id="btn-preset-333" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-1.5 rounded-xl text-xs transition">3×3×3 Küp</button>
+                        <button id="btn-preset-444" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-1.5 rounded-xl text-xs transition">4×4×4 Küp</button>
+                        <button id="btn-preset-683" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-1.5 rounded-xl text-xs transition">6×8×3 Prizma (Y:3)</button>
+                    </div>
+                    <div class="pt-1.5 border-t border-slate-200 space-y-1.5">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[11px] font-bold"><span>En</span><span id="val-m3-x" class="text-blue-600 font-black">6</span></div>
+                                <input id="slider-m3-x" type="range" min="1" max="10" step="1" value="6" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] font-bold"><span>Boy</span><span id="val-m3-z" class="text-orange-600 font-black">8</span></div>
+                                <input id="slider-m3-z" type="range" min="1" max="10" step="1" value="8" class="w-full accent-orange-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] font-bold"><span>Yük</span><span id="val-m3-y" class="text-emerald-600 font-black">3</span></div>
+                                <input id="slider-m3-y" type="range" min="1" max="10" step="1" value="3" class="w-full accent-emerald-600 cursor-pointer">
+                            </div>
+                        </div>
+                        <button id="btn-m3-custom" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-2 rounded-xl text-xs shadow transition">
+                            🔄 Seçili Ebatla Prizma Kur / Sıfırla
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= MOD 4: BİRİM DÖNÜŞÜMLERİ ================= -->
+            <div id="panel-mod4" class="hidden space-y-2.5">
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                    <h2 class="text-xs font-black text-slate-800 uppercase">10×10×10 = 1.000 Küp Mantığı</h2>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="btn-c-step1" class="bg-blue-600 text-white font-extrabold py-2 rounded-xl text-[11px] shadow transition">1 Birim Küp</button>
+                        <button id="btn-c-step2" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2 rounded-xl text-[11px] transition">1 Çubuk (10)</button>
+                        <button id="btn-c-step3" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2 rounded-xl text-[11px] transition">1 Katman (100)</button>
+                        <button id="btn-c-step4" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2 rounded-xl text-[11px] transition">1 Büyük Küp (1.000)</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-3 shadow-md">
+                    <h3 class="text-[11px] font-extrabold text-amber-400 uppercase mb-2">Hacim Birimleri Merdiveni</h3>
+                    <div class="flex items-center justify-between gap-2 text-xs font-black">
+                        <div class="flex flex-col gap-1 flex-1">
+                            <div class="bg-blue-600 px-2.5 py-1 rounded-lg w-1/2">m³</div>
+                            <div class="bg-indigo-600 px-2.5 py-1 rounded-lg w-2/3 ml-3">dm³</div>
+                            <div class="bg-emerald-600 px-2.5 py-1 rounded-lg w-5/6 ml-6">cm³</div>
+                            <div class="bg-amber-600 px-2.5 py-1 rounded-lg w-full ml-9">mm³</div>
+                        </div>
+                        <div class="flex flex-col justify-between h-24 text-right pl-3 shrink-0 text-[11px]">
+                            <div class="text-emerald-400">↓ Aşağı:<br>× 1.000</div>
+                            <div class="text-rose-400">↑ Yukarı:<br>÷ 1.000</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                    <h3 class="text-xs font-extrabold text-slate-700 uppercase">Canlı Birim Dönüştürücü</h3>
+                    <div class="flex gap-1.5">
+                        <input id="conv-input" type="number" value="2.5" step="any" class="w-20 border border-slate-300 rounded-xl px-2 py-1.5 text-xs font-black">
+                        <select id="conv-from" class="flex-1 border border-slate-300 rounded-xl px-1.5 py-1.5 text-xs font-bold bg-slate-50">
+                            <option value="0">m³</option>
+                            <option value="1" selected>dm³</option>
+                            <option value="2">cm³</option>
+                            <option value="3">mm³</option>
+                        </select>
+                        <span class="self-center font-black text-slate-500">→</span>
+                        <select id="conv-to" class="flex-1 border border-slate-300 rounded-xl px-1.5 py-1.5 text-xs font-bold bg-slate-50">
+                            <option value="0">m³</option>
+                            <option value="1">dm³</option>
+                            <option value="2" selected>cm³</option>
+                            <option value="3">mm³</option>
+                        </select>
+                    </div>
+                    <div id="conv-result-box" class="bg-blue-50 border border-blue-200 rounded-xl p-2 text-xs font-bold text-blue-950"></div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold text-slate-700 uppercase">🎯 Sınıf İçi Alıştırma</h3>
+                        <div class="flex items-center gap-1.5">
+                            <span id="quiz-score" class="text-[11px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Skor: 0</span>
+                            <button id="btn-quiz-new" class="text-[11px] font-extrabold bg-blue-100 hover:bg-blue-200 text-blue-800 px-2 py-1 rounded-lg transition">🎲 Yeni Soru</button>
+                        </div>
+                    </div>
+                    <div id="quiz-question" class="text-sm font-black text-slate-900 bg-slate-100 p-2 rounded-xl"></div>
+                    <div class="flex gap-1.5">
+                        <input id="quiz-answer" type="number" step="any" placeholder="Cevap..." class="flex-1 min-w-0 border border-slate-300 rounded-xl px-2 py-1.5 text-xs font-bold">
+                        <button id="btn-quiz-check" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs transition">Kontrol Et</button>
+                    </div>
+                    <div id="quiz-feedback" class="hidden text-xs font-bold p-2 rounded-xl"></div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- SAĞ: 3D ETKİLEŞİMLİ SAHNE -->
+        <section id="stage-wrap">
+            <!-- Sol Üst Bilgi Rozeti -->
+            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-md border border-slate-300 rounded-xl px-3 py-1.5 shadow-sm pointer-events-none z-10">
+                <div id="badge-title" class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider">Mod 3: Minecraft Küp Deneyi</div>
+                <div id="badge-dims" class="text-xs sm:text-sm font-black text-slate-900">🏠 Örnek Minecraft Evi</div>
+            </div>
+
+            <!-- Sağ Üst Ses & Görünümü Ortala -->
+            <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                <button id="btn-sound-toggle" class="bg-white/95 hover:bg-slate-100 border border-slate-300 text-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition">
+                    <span id="sound-icon">🔊</span> Ses
+                </button>
+                <button id="btn-reset-cam" class="bg-white/95 hover:bg-slate-100 border border-slate-300 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition">
+                    🎯 Görünümü Ortala
+                </button>
+            </div>
+
+            <!-- Alt Orta: MINECRAFT HOTBAR (Mod 3) -->
+            <div id="mc-hotbar-wrapper" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 max-w-[96%]">
+                <div id="mc-selected-label" class="bg-slate-900/85 text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow">
+                    ⛏️ Kır (Sil) Modu — Kırmak için bloğa tıkla (Kısayol: X / 0)
+                </div>
+                <div class="mc-hotbar rounded-xl p-1.5 flex items-center gap-1.5 overflow-x-auto max-w-full">
+                    <button id="hotbar-tool-remove" title="Kır (Sil) [0 / X]" class="mc-slot w-10 h-10 rounded-lg flex items-center justify-center text-base shrink-0">⛏️</button>
+                    <div class="w-0.5 h-7 bg-zinc-600 mx-0.5 shrink-0"></div>
+                    <div id="mc-block-slots" class="flex items-center gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Alt Sol İpucu (Mod 1, 2, 4) -->
+            <div id="scene-hint" class="hidden absolute bottom-3 left-3 bg-white/85 backdrop-blur-sm border border-slate-300 rounded-lg px-3 py-1 text-xs font-semibold text-slate-700 pointer-events-none shadow-sm z-10">
+                🖱️ Sol Sürükle: Döndür • Sağ/Shift Sürükle: Kaydır • Tekerlek: Yakınlaştır
+            </div>
+        </section>
+
+    </div>
+
+<script>
+(function () {
+    'use strict';
+
+    // Null-safe DOM yardımcısı
+    function $(id) { return document.getElementById(id); }
+
+    // =========================================================================
+    // 1. UYGULAMA DURUMU (STATE)
+    // =========================================================================
+    const state = {
+        mode: 3, // Mod 3 varsayılan olarak aktif
+        a: 6, b: 8, c: 3, // Mod 1 & 2 varsayılan: 6x8x3 (Y:3)
+        unfold: 0,
+        unfoldTarget: 0,
+        isUnfoldingAnim: false,
+        filledCubes: 0,
+        explodeMod2: false,
+        xrayMod2: false,
+        // Mod 3
+        m3Preset: 'house',
+        m3DimX: 6, m3DimY: 3, m3DimZ: 8,
+        m3Bounds: { minX: 0, maxX: 6, minY: 0, maxY: 7, minZ: 0, maxZ: 5 },
+        expTool: 'remove', // 'remove' | 'add' | 'tag+1' | 'tag0' | 'tag-1'
+        selectedBlock: 'oak',
+        highlightMode: 'both', // 'inc' | 'both' | 'all'
+        highlightPersistence: 'single', // 'single' | 'accumulate'
+        showLostGhost: true,
+        soundEnabled: true,
+        voxels: new Map(),             // "x,y,z" -> { x, y, z, blockType }
+        manualTags: new Map(),         // "x,y,z|dx,dy,dz" -> { bx, by, bz, dir, tag }
+        autoFaceHighlights: new Map(), // "x,y,z|dx,dy,dz" -> { bx, by, bz, dir, type: 'plus1' | 'zero' }
+        autoLostHighlights: new Map(), // "x,y,z|dx,dy,dz" -> { bx, by, bz, dir, isAdd }
+        initVol: 0,
+        initArea: 0,
+        // Mod 4
+        convStep: 1,
+        convAnimCount: 1,
+        quiz: { val: 3, from: 1, to: 2, ans: 3000, answered: false },
+        quizScore: 0
+    };
+
+    const DIRS = [
+        { dx: 1,  dy: 0,  dz: 0 },
+        { dx: -1, dy: 0,  dz: 0 },
+        { dx: 0,  dy: 1,  dz: 0 },
+        { dx: 0,  dy: -1, dz: 0 },
+        { dx: 0,  dy: 0,  dz: 1 },
+        { dx: 0,  dy: 0,  dz: -1 }
+    ];
+    const UNIT_NAMES = ['m³', 'dm³', 'cm³', 'mm³'];
+    const LAYER_COLORS = [0x3b82f6, 0x10b981, 0xf59e0b, 0xec4899, 0x8b5cf6, 0xef4444];
+    const BLOCK_DEFS = [
+        { id: 'grass',   name: 'Çimenli Toprak', particleColor: 0x5d9c32 },
+        { id: 'oak',     name: 'Meşe Tahta',     particleColor: 0xb8844c },
+        { id: 'cobble',  name: 'Kırıktaş',       particleColor: 0x808080 },
+        { id: 'brick',   name: 'Tuğla',          particleColor: 0xa64b3a },
+        { id: 'diamond', name: 'Elmas Cevheri',  particleColor: 0x38e5d8 },
+        { id: 'gold',    name: 'Altın Blok',     particleColor: 0xf6d32d },
+        { id: 'glass',   name: 'Cam',            particleColor: 0x93c5fd }
+    ];
+
+    // Three.js nesneleri
+    let scene, camera, renderer, stageWrap;
+    let mod1Group, mod2Group, mod3Group, mod4Group, cloudGroup;
+    let voxelGroup, highlightGroup, manualTagGroup, particleGroup;
+    let m1Pivots = {};
+    let expVoxelMeshes = [];
+    let activeParticles = [];
+    let hoverRemoveMesh, ghostAddMesh, hoverTagMesh;
+    let mod4Instanced = null;
+    let lastStageW = 0, lastStageH = 0;
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    // Materyaller
+    const mcMaterials = {};
+    const mcPreviewUrls = {};
+    let matIncPlus1, matBalZero, matGlowstone, matLostRed;
+    let matTagPlus1, matTagZero, matTagMinus1;
+
+    // Yerleşik Kamera Kontrolcüsü (Orbit + Pan + Zoom + Touch)
+    const camCtrl = {
+        theta: 0.72,
+        phi: 1.05,
+        radius: 17.5,
+        target: new THREE.Vector3(0, 3, 0),
+        isDown: false,
+        mode: 'orbit',
+        downX: 0, downY: 0,
+        lastX: 0, lastY: 0,
+        pinchDist: 0,
+        lastTwoMidX: 0, lastTwoMidY: 0
+    };
+
+    function updateCameraFromSpherical() {
+        camCtrl.phi = Math.max(0.12, Math.min(Math.PI - 0.12, camCtrl.phi));
+        camCtrl.radius = Math.max(3.5, Math.min(55, camCtrl.radius));
+        const sinPhi = Math.sin(camCtrl.phi);
+        camera.position.set(
+            camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+            camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+            camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+        );
+        camera.lookAt(camCtrl.target);
+    }
+
+    function syncRendererSize() {
+        if (!stageWrap || !renderer || !camera) return;
+        const w = stageWrap.clientWidth;
+        const h = stageWrap.clientHeight;
+        if (w > 0 && h > 0 && (w !== lastStageW || h !== lastStageH)) {
+            lastStageW = w;
+            lastStageH = h;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+        }
+    }
+
+    function clearGroup(grp) {
+        while (grp.children.length > 0) {
+            grp.remove(grp.children[0]);
+        }
+    }
+
+    // Raycast yardımcısı (Ekran koordinatından 3D küp kesişimi bulur)
+    function getPointerHit(clientX, clientY) {
+        if (!renderer || expVoxelMeshes.length === 0) return null;
+        const rect = renderer.domElement.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(expVoxelMeshes, false);
+        return hits.length > 0 ? hits[0] : null;
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO SES EFEKTLERİ
+    // =========================================================================
+    let audioCtx = null;
+    function playBlockSound(type) {
+        if (!state.soundEnabled) return;
+        try {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            if (type === 'break') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(55, now + 0.08);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.08);
+            } else if (type === 'stamp') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.06);
+            } else {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(340, now + 0.07);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.07);
+            }
+        } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. PROSEDÜREL 16x16 MINECRAFT DOKULARI & VURGU MATERYALLERİ
+    // =========================================================================
+    function seededNoise(x, y, seed) {
+        const n = Math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453;
+        return n - Math.floor(n);
+    }
+
+    function makePixelCanvas(drawFn) {
+        const c = document.createElement('canvas');
+        c.width = 16; c.height = 16;
+        drawFn(c.getContext('2d'));
+        return c;
+    }
+
+    function canvasToNearestMat(canvas, opts) {
+        opts = opts || {};
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.NearestFilter;
+        tex.generateMipmaps = false;
+        return new THREE.MeshStandardMaterial({
+            map: tex,
+            roughness: opts.roughness !== undefined ? opts.roughness : 0.85,
+            metalness: opts.metalness !== undefined ? opts.metalness : 0.05,
+            transparent: !!opts.transparent,
+            opacity: opts.opacity !== undefined ? opts.opacity : 1.0,
+            side: opts.side !== undefined ? opts.side : THREE.FrontSide
+        });
+    }
+
+    function createOverlayBadgeMat(bgHex, borderHex, textStr, textHex, opts) {
+        opts = opts || {};
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bgHex;
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = borderHex;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, 118, 118);
+        ctx.fillStyle = textHex;
+        ctx.font = '900 58px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(textStr, 64, 68);
+        const tex = new THREE.CanvasTexture(c);
+        return new THREE.MeshBasicMaterial({
+            map: tex,
+            transparent: !!opts.transparent,
+            opacity: opts.opacity !== undefined ? opts.opacity : 0.96,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -2,
+            polygonOffsetUnits: -2,
+            depthWrite: opts.depthWrite !== undefined ? opts.depthWrite : true
+        });
+    }
+
+    function initTextures() {
+        // 1. Çimenli Toprak
+        const dirtCanvas = makePixelCanvas(function (ctx) {
+            const pal = ['#79553a', '#6b4930', '#866043', '#5c3e28', '#966c4a'];
+            for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                ctx.fillStyle = pal[Math.floor(seededNoise(x, y, 1) * pal.length)];
+                ctx.fillRect(x, y, 1, 1);
+            }
+        });
+        const grassTopCanvas = makePixelCanvas(function (ctx) {
+            const pal = ['#5d9c32', '#528f2b', '#67ab39', '#498225', '#73ba43'];
+            for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                ctx.fillStyle = pal[Math.floor(seededNoise(x, y, 2) * pal.length)];
+                ctx.fillRect(x, y, 1, 1);
+            }
+        });
+        const grassSideCanvas = makePixelCanvas(function (ctx) {
+            ctx.drawImage(dirtCanvas, 0, 0);
+            const gPal = ['#5d9c32', '#528f2b', '#67ab39', '#498225'];
+            for (let x = 0; x < 16; x++) {
+                const depth = 3 + Math.floor(seededNoise(x, 0, 3) * 3);
+                for (let y = 0; y < depth; y++) {
+                    ctx.fillStyle = gPal[Math.floor(seededNoise(x, y, 4) * gPal.length)];
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+        const mDirt = canvasToNearestMat(dirtCanvas);
+        const mGrassTop = canvasToNearestMat(grassTopCanvas);
+        const mGrassSide = canvasToNearestMat(grassSideCanvas);
+        mcMaterials.grass = [mGrassSide, mGrassSide, mGrassTop, mDirt, mGrassSide, mGrassSide];
+        mcPreviewUrls.grass = grassSideCanvas.toDataURL();
+
+        // 2. Meşe Tahta
+        const oakCanvas = makePixelCanvas(function (ctx) {
+            const pal = ['#b8844c', '#a97742', '#c29058', '#9c6c39'];
+            for (let y = 0; y < 16; y++) {
+                const seam = (y % 4 === 0);
+                for (let x = 0; x < 16; x++) {
+                    if (seam) ctx.fillStyle = '#755029';
+                    else if ((y < 4 && x === 7) || (y >= 4 && y < 8 && x === 13) || (y >= 8 && y < 12 && x === 4) || (y >= 12 && x === 11)) ctx.fillStyle = '#855c30';
+                    else ctx.fillStyle = pal[Math.floor(seededNoise(x, y, 5) * pal.length)];
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+        const mOak = canvasToNearestMat(oakCanvas);
+        mcMaterials.oak = [mOak, mOak, mOak, mOak, mOak, mOak];
+        mcPreviewUrls.oak = oakCanvas.toDataURL();
+
+        // 3. Kırıktaş
+        const cobbleCanvas = makePixelCanvas(function (ctx) {
+            const pal = ['#7f7f7f', '#8e8e8e', '#6c6c6c', '#9c9c9c', '#5a5a5a'];
+            for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                const bx = Math.floor(x / 4), by = Math.floor(y / 4);
+                const edge = (x % 4 === 0 || y % 4 === 0) && seededNoise(x, y, 6) > 0.35;
+                ctx.fillStyle = edge ? '#4f4f4f' : pal[Math.floor(seededNoise(bx + x * 0.2, by + y * 0.2, 7) * pal.length)];
+                ctx.fillRect(x, y, 1, 1);
+            }
+        });
+        const mCobble = canvasToNearestMat(cobbleCanvas);
+        mcMaterials.cobble = [mCobble, mCobble, mCobble, mCobble, mCobble, mCobble];
+        mcPreviewUrls.cobble = cobbleCanvas.toDataURL();
+
+        // 4. Tuğla
+        const brickCanvas = makePixelCanvas(function (ctx) {
+            const pal = ['#a64b3a', '#964030', '#b55644', '#8a392b'];
+            for (let y = 0; y < 16; y++) {
+                const offset = (Math.floor(y / 4) % 2) * 4;
+                for (let x = 0; x < 16; x++) {
+                    if (y % 4 === 0 || (x + offset) % 8 === 0) ctx.fillStyle = '#c8c2b8';
+                    else ctx.fillStyle = pal[Math.floor(seededNoise(x, y, 8) * pal.length)];
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+        const mBrick = canvasToNearestMat(brickCanvas);
+        mcMaterials.brick = [mBrick, mBrick, mBrick, mBrick, mBrick, mBrick];
+        mcPreviewUrls.brick = brickCanvas.toDataURL();
+
+        // 5. Elmas Cevheri
+        const diamondCanvas = makePixelCanvas(function (ctx) {
+            const stonePal = ['#7d7d7d', '#8a8a8a', '#707070', '#838383'];
+            for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                ctx.fillStyle = stonePal[Math.floor(seededNoise(x, y, 9) * stonePal.length)];
+                ctx.fillRect(x, y, 1, 1);
+            }
+            const gems = [[3,3],[4,3],[3,4],[10,4],[11,4],[11,5],[5,10],[6,10],[6,11],[7,11],[12,11],[13,11],[12,12],[2,12]];
+            gems.forEach(function (g, i) {
+                ctx.fillStyle = i % 2 === 0 ? '#38e5d8' : '#7ef9f2';
+                ctx.fillRect(g[0], g[1], 1, 1);
+            });
+        });
+        const mDiamond = canvasToNearestMat(diamondCanvas);
+        mcMaterials.diamond = [mDiamond, mDiamond, mDiamond, mDiamond, mDiamond, mDiamond];
+        mcPreviewUrls.diamond = diamondCanvas.toDataURL();
+
+        // 6. Altın Blok
+        const goldCanvas = makePixelCanvas(function (ctx) {
+            for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                if (x === 0 || y === 0 || x === 15 || y === 15) ctx.fillStyle = '#d99b16';
+                else if (x === 1 || y === 1) ctx.fillStyle = '#fff394';
+                else if (x === 14 || y === 14) ctx.fillStyle = '#e3a919';
+                else {
+                    const pal = ['#f6d32d', '#f9df4b', '#ecc121', '#ffe866'];
+                    ctx.fillStyle = pal[Math.floor(seededNoise(x, y, 10) * pal.length)];
+                }
+                ctx.fillRect(x, y, 1, 1);
+            }
+        });
+        const mGold = canvasToNearestMat(goldCanvas);
+        mcMaterials.gold = [mGold, mGold, mGold, mGold, mGold, mGold];
+        mcPreviewUrls.gold = goldCanvas.toDataURL();
+
+        // 7. Cam
+        const glassCanvas = makePixelCanvas(function (ctx) {
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.36)';
+            ctx.fillRect(0, 0, 16, 16);
+            ctx.fillStyle = '#60a5fa';
+            ctx.fillRect(0, 0, 16, 1); ctx.fillRect(0, 15, 16, 1);
+            ctx.fillRect(0, 0, 1, 16); ctx.fillRect(15, 0, 1, 16);
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillRect(1, 1, 14, 1); ctx.fillRect(1, 1, 1, 14);
+            ctx.fillRect(3, 4, 2, 1); ctx.fillRect(4, 3, 1, 1);
+            ctx.fillRect(10, 11, 2, 1); ctx.fillRect(11, 10, 1, 1);
+        });
+        const mGlass = canvasToNearestMat(glassCanvas, { transparent: true, opacity: 0.78, roughness: 0.15 });
+        mcMaterials.glass = [mGlass, mGlass, mGlass, mGlass, mGlass, mGlass];
+        mcPreviewUrls.glass = glassCanvas.toDataURL();
+
+        // Artış Sebebi Vurgu Materyalleri
+        matIncPlus1 = createOverlayBadgeMat('#10b981', '#ffffff', '+1', '#ffffff', { transparent: true, opacity: 0.94 });
+        matBalZero  = createOverlayBadgeMat('#0ea5e9', '#ffffff', '0',  '#ffffff', { transparent: true, opacity: 0.92 });
+        matLostRed  = createOverlayBadgeMat('rgba(239, 68, 68, 0.5)', '#ef4444', '-1', '#ffffff', { transparent: true, opacity: 0.85, depthWrite: false });
+
+        // Manuel Damga Etiket Materyalleri
+        matTagPlus1  = createOverlayBadgeMat('#059669', '#ecfdf5', '+1', '#ffffff', { transparent: true, opacity: 0.97 });
+        matTagZero   = createOverlayBadgeMat('#0284c7', '#f0f9ff', '0',  '#ffffff', { transparent: true, opacity: 0.97 });
+        matTagMinus1 = createOverlayBadgeMat('#dc2626', '#fef2f2', '-1', '#ffffff', { transparent: true, opacity: 0.97 });
+
+        const glowCanvas = makePixelCanvas(function (ctx) {
+            const pal = ['#fde047', '#facc15', '#fef08a', '#f59e0b', '#fb923c'];
+            for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                const n = seededNoise(x, y, 11);
+                ctx.fillStyle = n > 0.85 ? '#ffffff' : pal[Math.floor(n * pal.length)];
+                ctx.fillRect(x, y, 1, 1);
+            }
+        });
+        const glowTex = new THREE.CanvasTexture(glowCanvas);
+        glowTex.magFilter = THREE.NearestFilter;
+        glowTex.minFilter = THREE.NearestFilter;
+        glowTex.generateMipmaps = false;
+        matGlowstone = new THREE.MeshBasicMaterial({
+            map: glowTex,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -2,
+            polygonOffsetUnits: -2
+        });
+
+        renderHotbar();
+    }
+
+    function renderHotbar() {
+        const slotContainer = $('mc-block-slots');
+        if (!slotContainer) return;
+        slotContainer.innerHTML = '';
+        BLOCK_DEFS.forEach(function (b, idx) {
+            const btn = document.createElement('button');
+            btn.id = 'hotbar-block-' + b.id;
+            btn.title = (idx + 1) + ': ' + b.name;
+            btn.className = 'mc-slot relative w-10 h-10 rounded-lg flex items-center justify-center shrink-0 p-1';
+            btn.innerHTML = '<img src="' + mcPreviewUrls[b.id] + '" alt="' + b.name + '" class="w-full h-full pixelated rounded-sm pointer-events-none"><span class="absolute top-0.5 left-1 text-[9px] font-black text-white drop-shadow">' + (idx + 1) + '</span>';
+            btn.addEventListener('click', function () {
+                state.selectedBlock = b.id;
+                setExpTool('add');
+            });
+            slotContainer.appendChild(btn);
+        });
+        updateHotbarUI();
+    }
+
+    function updateHotbarUI() {
+        const rem = $('hotbar-tool-remove');
+        if (rem) rem.classList.toggle('mc-slot-active', state.expTool === 'remove');
+        BLOCK_DEFS.forEach(function (b) {
+            const el = $('hotbar-block-' + b.id);
+            if (el) el.classList.toggle('mc-slot-active', state.selectedBlock === b.id && state.expTool === 'add');
+        });
+        const lbl = $('mc-selected-label');
+        if (lbl) {
+            const blk = BLOCK_DEFS.find(function (b) { return b.id === state.selectedBlock; });
+            if (state.expTool === 'remove') {
+                lbl.textContent = '⛏️ Kır (Sil) Modu — Kırmak için bloğa tıkla (Kısayol: X / 0)';
+            } else if (state.expTool === 'add') {
+                lbl.textContent = '🧱 Koy (Ekle): ' + (blk ? blk.name : '') + ' — Yüzeye tıkla';
+            } else if (state.expTool === 'tag+1') {
+                lbl.textContent = '🏷️ +1 Etiketi Basma Modu — Yüzeye tıklayın (Tekrar tıklayınca silinir)';
+            } else if (state.expTool === 'tag0') {
+                lbl.textContent = '🏷️ 0 Etiketi Basma Modu — Yüzeye tıklayın (Tekrar tıklayınca silinir)';
+            } else if (state.expTool === 'tag-1') {
+                lbl.textContent = '🏷️ -1 Etiketi Basma Modu — Yüzeye tıklayın (Tekrar tıklayınca silinir)';
+            }
+        }
+        updateSceneBadge();
+    }
+
+    // =========================================================================
+    // 4. MOD 1: YÜZEY ALANI & MENTEŞELİ AÇINIM
+    // =========================================================================
+    function createGridFaceMaterial(cols, rows, bgHex, borderHex) {
+        const cell = 64;
+        const c = document.createElement('canvas');
+        c.width = cols * cell;
+        c.height = rows * cell;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bgHex;
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i <= cols; i++) {
+            ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, c.height); ctx.stroke();
+        }
+        for (let j = 0; j <= rows; j++) {
+            ctx.beginPath(); ctx.moveTo(0, j * cell); ctx.lineTo(c.width, j * cell); ctx.stroke();
+        }
+        ctx.strokeStyle = borderHex;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, c.width - 6, c.height - 6);
+        const tex = new THREE.CanvasTexture(c);
+        return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, side: THREE.DoubleSide });
+    }
+
+    function buildMod1() {
+        clearGroup(mod1Group);
+        const a = state.a, b = state.b, c = state.c;
+        const matTB = createGridFaceMaterial(a, b, '#3b82f6', '#1d4ed8');
+        const matFB = createGridFaceMaterial(a, c, '#f97316', '#c2410c');
+        const matLR = createGridFaceMaterial(b, c, '#10b981', '#047857');
+
+        const bottomMesh = new THREE.Mesh(new THREE.PlaneGeometry(a, b), matTB);
+        bottomMesh.rotation.x = -Math.PI / 2;
+        bottomMesh.position.y = 0.01;
+        mod1Group.add(bottomMesh);
+
+        const frontPivot = new THREE.Group();
+        frontPivot.position.set(0, 0.01, b / 2);
+        const frontMesh = new THREE.Mesh(new THREE.PlaneGeometry(a, c), matFB);
+        frontMesh.position.set(0, c / 2, 0);
+        frontPivot.add(frontMesh);
+        mod1Group.add(frontPivot);
+
+        const backPivot = new THREE.Group();
+        backPivot.position.set(0, 0.01, -b / 2);
+        const backMesh = new THREE.Mesh(new THREE.PlaneGeometry(a, c), matFB);
+        backMesh.position.set(0, c / 2, 0);
+        backPivot.add(backMesh);
+
+        const topPivot = new THREE.Group();
+        topPivot.position.set(0, c, 0);
+        const topMesh = new THREE.Mesh(new THREE.PlaneGeometry(a, b), matTB);
+        topMesh.position.set(0, b / 2, 0);
+        topPivot.add(topMesh);
+        backPivot.add(topPivot);
+        mod1Group.add(backPivot);
+
+        const leftPivot = new THREE.Group();
+        leftPivot.position.set(-a / 2, 0.01, 0);
+        const leftMesh = new THREE.Mesh(new THREE.PlaneGeometry(b, c), matLR);
+        leftMesh.rotation.y = Math.PI / 2;
+        leftMesh.position.set(0, c / 2, 0);
+        leftPivot.add(leftMesh);
+        mod1Group.add(leftPivot);
+
+        const rightPivot = new THREE.Group();
+        rightPivot.position.set(a / 2, 0.01, 0);
+        const rightMesh = new THREE.Mesh(new THREE.PlaneGeometry(b, c), matLR);
+        rightMesh.rotation.y = Math.PI / 2;
+        rightMesh.position.set(0, c / 2, 0);
+        rightPivot.add(rightMesh);
+        mod1Group.add(rightPivot);
+
+        m1Pivots = { frontPivot: frontPivot, backPivot: backPivot, topPivot: topPivot, leftPivot: leftPivot, rightPivot: rightPivot };
+        applyUnfold();
+
+        const tb = 2 * a * b, fb = 2 * a * c, lr = 2 * b * c;
+        if ($('calc-m1-tb')) $('calc-m1-tb').textContent = '2×(' + a + '×' + b + ') = ' + tb + ' br²';
+        if ($('calc-m1-fb')) $('calc-m1-fb').textContent = '2×(' + a + '×' + c + ') = ' + fb + ' br²';
+        if ($('calc-m1-lr')) $('calc-m1-lr').textContent = '2×(' + b + '×' + c + ') = ' + lr + ' br²';
+        if ($('calc-m1-total')) $('calc-m1-total').textContent = (tb + fb + lr) + ' br²';
+        if ($('calc-m1-vol')) $('calc-m1-vol').textContent = (a * b * c) + ' br³';
+        updateSceneBadge();
+    }
+
+    function applyUnfold() {
+        const t = state.unfold;
+        if (!m1Pivots.frontPivot) return;
+        m1Pivots.frontPivot.rotation.x = t * (Math.PI / 2);
+        m1Pivots.backPivot.rotation.x = -t * (Math.PI / 2);
+        m1Pivots.topPivot.rotation.x = (1 - t) * (Math.PI / 2);
+        m1Pivots.leftPivot.rotation.z = t * (Math.PI / 2);
+        m1Pivots.rightPivot.rotation.z = -t * (Math.PI / 2);
+    }
+
+    // =========================================================================
+    // 5. MOD 2: HACİM & BİRİM KÜPLER
+    // =========================================================================
+    function buildMod2() {
+        clearGroup(mod2Group);
+        const a = state.a, b = state.b, c = state.c;
+        const total = a * b * c;
+        const step = state.explodeMod2 ? 1.28 : 1.0;
+
+        const frameGeo = new THREE.BoxGeometry(a * step, c * step, b * step);
+        const frameLines = new THREE.LineSegments(new THREE.EdgesGeometry(frameGeo), new THREE.LineBasicMaterial({ color: 0x0f172a }));
+        frameLines.position.y = (c * step) / 2;
+        mod2Group.add(frameLines);
+
+        const glassMesh = new THREE.Mesh(frameGeo, new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12, depthWrite: false }));
+        glassMesh.position.y = (c * step) / 2;
+        mod2Group.add(glassMesh);
+
+        const cubeGeo = new THREE.BoxGeometry(0.94, 0.94, 0.94);
+        const edgeGeo = new THREE.EdgesGeometry(cubeGeo);
+        const edgeMat = new THREE.LineBasicMaterial({ color: 0x1e293b });
+
+        let count = 0;
+        for (let y = 0; y < c; y++) {
+            const mat = new THREE.MeshStandardMaterial({
+                color: LAYER_COLORS[y % LAYER_COLORS.length],
+                roughness: 0.35,
+                transparent: state.xrayMod2,
+                opacity: state.xrayMod2 ? 0.35 : 1.0
+            });
+            for (let z = 0; z < b; z++) {
+                for (let x = 0; x < a; x++) {
+                    if (count >= state.filledCubes) break;
+                    const mesh = new THREE.Mesh(cubeGeo, mat);
+                    mesh.position.set((x - (a - 1) / 2) * step, y * step + 0.5 * step, (z - (b - 1) / 2) * step);
+                    mesh.add(new THREE.LineSegments(edgeGeo, edgeMat));
+                    mod2Group.add(mesh);
+                    count++;
+                }
+            }
+        }
+
+        if ($('calc-m2-count')) $('calc-m2-count').textContent = state.filledCubes + ' / ' + total + ' br³';
+        if ($('bar-m2-fill')) $('bar-m2-fill').style.width = Math.round((state.filledCubes / total) * 100) + '%';
+        if ($('calc-m2-formula')) $('calc-m2-formula').textContent = '(' + a + ' × ' + b + ') × ' + c + ' = ' + total + ' br³';
+        updateSceneBadge();
+    }
+
+    // =========================================================================
+    // 6. MOD 3: MINECRAFT KÜP DENEYİ, ARTIŞ SEBEBİ VURGULAMA & MANUEL ETİKETLER
+    // =========================================================================
+    function vKey(x, y, z) { return x + ',' + y + ',' + z; }
+    function fKey(x, y, z, d) { return x + ',' + y + ',' + z + '|' + d.dx + ',' + d.dy + ',' + d.dz; }
+
+    function getCenterOffsets() {
+        return {
+            ox: (state.m3Bounds.minX + state.m3Bounds.maxX) / 2,
+            oz: (state.m3Bounds.minZ + state.m3Bounds.maxZ) / 2
+        };
+    }
+
+    function countNeighbors(x, y, z) {
+        let n = 0;
+        for (let i = 0; i < 6; i++) {
+            const d = DIRS[i];
+            if (state.voxels.has(vKey(x + d.dx, y + d.dy, z + d.dz))) n++;
+        }
+        return n;
+    }
+
+    function computeExactSurfaceArea() {
+        let area = 0;
+        state.voxels.forEach(function (v) { area += (6 - countNeighbors(v.x, v.y, v.z)); });
+        return area;
+    }
+
+    function spawnParticles(wx, wy, wz, colorHex) {
+        const pGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+        const pMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.7 });
+        for (let i = 0; i < 10; i++) {
+            const m = new THREE.Mesh(pGeo, pMat);
+            m.position.set(wx + (Math.random() - 0.5) * 0.5, wy + (Math.random() - 0.5) * 0.5, wz + (Math.random() - 0.5) * 0.5);
+            m.userData = { vx: (Math.random() - 0.5) * 0.14, vy: 0.08 + Math.random() * 0.12, vz: (Math.random() - 0.5) * 0.14, life: 1.0 };
+            particleGroup.add(m);
+            activeParticles.push(m);
+        }
+    }
+
+    function pruneStaleHighlights() {
+        // 1. Var olmayan bloğa veya artık başka blokla kapanmış yüze ait vurguları temizle
+        state.autoFaceHighlights.forEach(function (h, key) {
+            const blockExists = state.voxels.has(vKey(h.bx, h.by, h.bz));
+            const faceCovered = state.voxels.has(vKey(h.bx + h.dir.dx, h.by + h.dir.dy, h.bz + h.dir.dz));
+            if (!blockExists || faceCovered) {
+                state.autoFaceHighlights.delete(key);
+            }
+        });
+        // 2. Çakışan hayalet (-1) vurguları temizle
+        state.autoLostHighlights.forEach(function (lh, key) {
+            if (!lh.isAdd) {
+                // Silme hayaleti: o hücreye sonradan blok konulduysa hayaleti sil
+                if (state.voxels.has(vKey(lh.bx, lh.by, lh.bz))) {
+                    state.autoLostHighlights.delete(key);
+                }
+            } else {
+                // Ekleme temas hayaleti: eklenen blok veya temas ettiği komşu artık yoksa sil
+                const hasSelf = state.voxels.has(vKey(lh.bx, lh.by, lh.bz));
+                const hasNeighbor = state.voxels.has(vKey(lh.bx + lh.dir.dx, lh.by + lh.dir.dy, lh.bz + lh.dir.dz));
+                if (!hasSelf || !hasNeighbor) {
+                    state.autoLostHighlights.delete(key);
+                }
+            }
+        });
+    }
+
+    function getAccumulatedSummaryHtml() {
+        let p1 = 0, z0 = 0;
+        state.autoFaceHighlights.forEach(function (h) {
+            if (h.type === 'plus1') p1++;
+            else z0++;
+        });
+        const m1 = state.autoLostHighlights.size;
+        return '<div class="mt-1.5 pt-1.5 border-t border-slate-700 text-emerald-300 font-bold">' +
+            '📚 Toplu Birikim Özeti: ' +
+            '<span class="text-emerald-400">+1: ' + p1 + '</span> • ' +
+            '<span class="text-sky-400">0: ' + z0 + '</span> • ' +
+            '<span class="text-rose-400">-1: ' + m1 + '</span>' +
+            '</div>';
+    }
+
+    function loadMinecraftHouse() {
+        state.m3Preset = 'house';
+        state.voxels.clear();
+        state.manualTags.clear();
+        state.autoFaceHighlights.clear();
+        state.autoLostHighlights.clear();
+
+        function setB(x, y, z, blockType) { state.voxels.set(vKey(x, y, z), { x: x, y: y, z: z, blockType: blockType }); }
+        const W = 7, D = 6;
+        for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) setB(x, 0, z, 'cobble');
+
+        for (let y = 1; y <= 3; y++) {
+            for (let x = 0; x < W; x++) {
+                for (let z = 0; z < D; z++) {
+                    if (!(x === 0 || x === W - 1 || z === 0 || z === D - 1)) continue;
+                    if ((x === 0 || x === W - 1) && (z === 0 || z === D - 1)) { setB(x, y, z, 'cobble'); continue; }
+                    if (z === D - 1) {
+                        if (x === 3 && (y === 1 || y === 2)) continue;
+                        if ((x === 1 || x === 5) && y === 2) { setB(x, y, z, 'glass'); continue; }
+                        setB(x, y, z, 'oak'); continue;
+                    }
+                    if ((x === 0 || x === W - 1) && (z === 2 || z === 3) && y === 2) { setB(x, y, z, 'glass'); continue; }
+                    if (z === 0 && (x === 2 || x === 4) && y === 2) { setB(x, y, z, 'glass'); continue; }
+                    setB(x, y, z, 'oak');
+                }
+            }
+        }
+        for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) setB(x, 4, z, 'brick');
+        for (let x = 1; x < W - 1; x++) for (let z = 1; z < D - 1; z++) setB(x, 5, z, 'brick');
+        for (let x = 2; x < W - 2; x++) for (let z = 2; z < D - 2; z++) setB(x, 6, z, 'brick');
+        setB(5, 5, 1, 'cobble'); setB(5, 6, 1, 'cobble'); setB(5, 7, 1, 'cobble');
+
+        state.m3Bounds = { minX: 0, maxX: W - 1, minY: 0, maxY: 7, minZ: 0, maxZ: D - 1 };
+        state.initVol = state.voxels.size;
+        state.initArea = computeExactSurfaceArea();
+
+        if ($('m3-analysis-text')) {
+            $('m3-analysis-text').innerHTML =
+                '<strong class="text-emerald-400">🏠 Örnek Minecraft Evi</strong> yüklendi (Hacim: ' + state.initVol + ' br³, Alan: ' + state.initArea + ' br²). Blok kırıp koyarak veya manuel etiket basarak değişimi inceleyin.';
+        }
+        rebuildVoxels();
+        renderHighlights();
+        renderManualTags();
+        updateMod3UI();
+        resetCamera();
+    }
+
+    function resetMod3Prism(dx, dy, dz) {
+        state.m3Preset = 'prism';
+        state.m3DimX = dx; state.m3DimY = dy; state.m3DimZ = dz;
+        state.voxels.clear();
+        state.manualTags.clear();
+        state.autoFaceHighlights.clear();
+        state.autoLostHighlights.clear();
+
+        for (let y = 0; y < dy; y++) {
+            for (let z = 0; z < dz; z++) {
+                for (let x = 0; x < dx; x++) {
+                    let bType = 'oak';
+                    if (y === dy - 1) bType = 'grass';
+                    else if (y === 0) bType = 'cobble';
+                    state.voxels.set(vKey(x, y, z), { x: x, y: y, z: z, blockType: bType });
+                }
+            }
+        }
+        state.m3Bounds = { minX: 0, maxX: dx - 1, minY: 0, maxY: dy - 1, minZ: 0, maxZ: dz - 1 };
+        state.initVol = dx * dy * dz;
+        state.initArea = 2 * (dx * dy + dx * dz + dy * dz);
+
+        if ($('slider-m3-x')) $('slider-m3-x').value = dx;
+        if ($('slider-m3-y')) $('slider-m3-y').value = dy;
+        if ($('slider-m3-z')) $('slider-m3-z').value = dz;
+        if ($('val-m3-x')) $('val-m3-x').textContent = dx;
+        if ($('val-m3-y')) $('val-m3-y').textContent = dy;
+        if ($('val-m3-z')) $('val-m3-z').textContent = dz;
+
+        if ($('m3-analysis-text')) {
+            $('m3-analysis-text').innerHTML =
+                '<strong class="text-blue-400">' + dx + '×' + dz + '×' + dy + ' (Y:' + dy + ') Prizma</strong> kuruldu. Başlangıç Hacmi: <strong>' + state.initVol + ' br³</strong>, Yüzey Alanı: <strong>' + state.initArea + ' br²</strong>.';
+        }
+        rebuildVoxels();
+        renderHighlights();
+        renderManualTags();
+        updateMod3UI();
+        resetCamera();
+    }
+
+    function rebuildVoxels() {
+        clearGroup(voxelGroup);
+        expVoxelMeshes = [];
+        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+        const off = getCenterOffsets();
+
+        state.voxels.forEach(function (v) {
+            const blockMats = mcMaterials[v.blockType] || mcMaterials.cobble;
+            const mesh = new THREE.Mesh(boxGeo, blockMats);
+            mesh.position.set(v.x - off.ox, v.y + 0.5, v.z - off.oz);
+            mesh.userData = { vx: v.x, vy: v.y, vz: v.z };
+            voxelGroup.add(mesh);
+            expVoxelMeshes.push(mesh);
+        });
+    }
+
+    function createOrientedFacePlane(bx, by, bz, dir, ox, oz, size, offsetOut, material, addRedBorder) {
+        const planeGeo = new THREE.PlaneGeometry(size, size);
+        const mesh = new THREE.Mesh(planeGeo, material);
+        mesh.position.set(
+            bx - ox + dir.dx * offsetOut,
+            by + 0.5 + dir.dy * offsetOut,
+            bz - oz + dir.dz * offsetOut
+        );
+        if (dir.dx === 1)       mesh.rotation.y = Math.PI / 2;
+        else if (dir.dx === -1) mesh.rotation.y = -Math.PI / 2;
+        else if (dir.dy === 1)  mesh.rotation.x = -Math.PI / 2;
+        else if (dir.dy === -1) mesh.rotation.x = Math.PI / 2;
+        else if (dir.dz === -1) mesh.rotation.y = Math.PI;
+
+        if (addRedBorder) {
+            const border = new THREE.LineSegments(
+                new THREE.EdgesGeometry(new THREE.PlaneGeometry(1.04, 1.04)),
+                new THREE.LineBasicMaterial({ color: 0xef4444 })
+            );
+            mesh.add(border);
+        }
+        return mesh;
+    }
+
+    function renderHighlights() {
+        clearGroup(highlightGroup);
+        const off = getCenterOffsets();
+
+        state.autoFaceHighlights.forEach(function (f) {
+            let mat = null;
+            if (state.highlightMode === 'all') {
+                mat = matGlowstone;
+            } else if (state.highlightMode === 'both') {
+                mat = (f.type === 'plus1') ? matIncPlus1 : matBalZero;
+            } else if (state.highlightMode === 'inc') {
+                if (f.type === 'plus1') mat = matIncPlus1;
+            }
+            if (mat) {
+                highlightGroup.add(createOrientedFacePlane(f.bx, f.by, f.bz, f.dir, off.ox, off.oz, 0.96, 0.514, mat, false));
+            }
+        });
+
+        if (state.showLostGhost && state.autoLostHighlights.size > 0) {
+            state.autoLostHighlights.forEach(function (lf) {
+                highlightGroup.add(createOrientedFacePlane(
+                    lf.bx, lf.by, lf.bz, lf.dir, off.ox, off.oz,
+                    lf.isAdd ? 1.04 : 0.96,
+                    lf.isAdd ? 0.506 : 0.514,
+                    matLostRed,
+                    lf.isAdd
+                ));
+            });
+        }
+    }
+
+    function renderManualTags() {
+        clearGroup(manualTagGroup);
+        const off = getCenterOffsets();
+        let cPlus = 0, cZero = 0, cMinus = 0;
+
+        state.manualTags.forEach(function (item) {
+            let mat = matTagPlus1;
+            if (item.tag === '+1') { mat = matTagPlus1; cPlus++; }
+            else if (item.tag === '0') { mat = matTagZero; cZero++; }
+            else if (item.tag === '-1') { mat = matTagMinus1; cMinus++; }
+
+            manualTagGroup.add(createOrientedFacePlane(
+                item.bx, item.by, item.bz, item.dir,
+                off.ox, off.oz, 0.92, 0.518, mat, false
+            ));
+        });
+
+        const net = cPlus - cMinus;
+        const netStr = net > 0 ? '+' + net : '' + net;
+        const statsEl = $('m3-manual-tag-stats');
+        if (statsEl) {
+            statsEl.innerHTML =
+                '<span class="text-emerald-700">+1: ' + cPlus + '</span> | ' +
+                '<span class="text-sky-700">0: ' + cZero + '</span> | ' +
+                '<span class="text-rose-700">-1: ' + cMinus + '</span> → ' +
+                '<span class="text-slate-950 font-black">Net: ' + netStr + '</span>';
+        }
+    }
+
+    function toggleManualTag(bx, by, bz, dir, tagType) {
+        const key = fKey(bx, by, bz, dir);
+        const existing = state.manualTags.get(key);
+        if (existing && existing.tag === tagType) {
+            state.manualTags.delete(key);
+        } else {
+            state.manualTags.set(key, { bx: bx, by: by, bz: bz, dir: dir, tag: tagType });
+        }
+        playBlockSound('stamp');
+        renderManualTags();
+    }
+
+    function updateMod3UI() {
+        const curVol = state.voxels.size;
+        const curArea = computeExactSurfaceArea();
+        const dVol = curVol - state.initVol;
+        const dArea = curArea - state.initArea;
+
+        if ($('m3-vol-cur')) $('m3-vol-cur').textContent = curVol;
+        if ($('m3-vol-init')) $('m3-vol-init').textContent = 'Başlangıç: ' + state.initVol + ' br³';
+        const vBadge = $('m3-vol-delta');
+        if (vBadge) {
+            vBadge.textContent = dVol > 0 ? 'Δ +' + dVol : 'Δ ' + dVol;
+            vBadge.className = 'text-[11px] font-black px-2 py-0.5 rounded-full ' + (dVol === 0 ? 'bg-slate-200 text-slate-700' : dVol > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
+        }
+
+        if ($('m3-area-cur')) $('m3-area-cur').textContent = curArea;
+        if ($('m3-area-init')) $('m3-area-init').textContent = 'Başlangıç: ' + state.initArea + ' br²';
+        const aBadge = $('m3-area-delta');
+        if (aBadge) {
+            aBadge.textContent = dArea > 0 ? 'Δ +' + dArea : 'Δ ' + dArea;
+            aBadge.className = 'text-[11px] font-black px-2 py-0.5 rounded-full ' + (dArea === 0 ? 'bg-blue-100 text-blue-800' : dArea > 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800');
+        }
+        updateSceneBadge();
+    }
+
+    function removeBlock(x, y, z, label) {
+        const key = vKey(x, y, z);
+        const v = state.voxels.get(key);
+        if (!v || state.voxels.size <= 1) return;
+
+        const neighbors = [];
+        const lostDirs = [];
+        const lostSet = new Set();
+
+        DIRS.forEach(function (d) {
+            const nx = x + d.dx, ny = y + d.dy, nz = z + d.dz;
+            if (state.voxels.has(vKey(nx, ny, nz))) {
+                neighbors.push({ nx: nx, ny: ny, nz: nz, d: d });
+            } else {
+                lostDirs.push(d);
+                lostSet.add(d.dx + ',' + d.dy + ',' + d.dz);
+            }
+        });
+
+        state.voxels.delete(key);
+        DIRS.forEach(function (d) {
+            state.manualTags.delete(fKey(x, y, z, d));
+        });
+
+        // Dengeleyen (0) ve Artıran (+1) yüzleri hesapla
+        const targetBal = Math.min(neighbors.length, lostDirs.length);
+        const faces = [];
+        let balCount = 0;
+
+        neighbors.forEach(function (nb) {
+            const oppDir = { dx: -nb.d.dx, dy: -nb.d.dy, dz: -nb.d.dz };
+            const isOppositeLost = lostSet.has(oppDir.dx + ',' + oppDir.dy + ',' + oppDir.dz);
+            faces.push({ bx: nb.nx, by: nb.ny, bz: nb.nz, dir: oppDir, type: isOppositeLost ? 'zero' : 'plus1' });
+            if (isOppositeLost) balCount++;
+        });
+        for (let i = 0; i < faces.length && balCount < targetBal; i++) {
+            if (faces[i].type === 'plus1') { faces[i].type = 'zero'; balCount++; }
+        }
+        const incCount = faces.length - balCount;
+        const deltaArea = neighbors.length - lostDirs.length;
+
+        if (state.highlightPersistence === 'single') {
+            state.autoFaceHighlights.clear();
+            state.autoLostHighlights.clear();
+        } else {
+            pruneStaleHighlights();
+        }
+
+        faces.forEach(function (f) {
+            state.autoFaceHighlights.set(fKey(f.bx, f.by, f.bz, f.dir), f);
+        });
+        lostDirs.forEach(function (d) {
+            state.autoLostHighlights.set(fKey(x, y, z, d), { bx: x, by: y, bz: z, dir: d, isAdd: false });
+        });
+
+        const off = getCenterOffsets();
+        const bDef = BLOCK_DEFS.find(function (b) { return b.id === v.blockType; });
+        spawnParticles(x - off.ox, y + 0.5, z - off.oz, bDef ? bDef.particleColor : 0x808080);
+        playBlockSound('break');
+
+        const netStr = deltaArea > 0 ? '+' + deltaArea + ' br² ARTTI' : (deltaArea === 0 ? 'DEĞİŞMEDİ (ΔAlan = 0)' : deltaArea + ' br² AZALDI');
+        let htmlAnalysis =
+            '<strong class="text-amber-300">' + (label || '1 küp silindi') + ':</strong> ' +
+            '<span class="text-rose-400 font-bold">' + lostDirs.length + ' dış yüz gitti (-1)</span>, ' +
+            '<span class="text-sky-400 font-bold">' + balCount + ' iç yüz dengeledi (0)</span>, ' +
+            '<span class="text-emerald-400 font-bold">' + incCount + ' yeni yan yüz alanı artırdı (+1)</span> → ' +
+            '<strong class="text-white">Net Alan ' + netStr + '</strong>, Hacim <strong class="text-rose-400">-1 br³</strong>.';
+
+        if (state.highlightPersistence === 'accumulate') {
+            htmlAnalysis += getAccumulatedSummaryHtml();
+        }
+        if ($('m3-analysis-text')) $('m3-analysis-text').innerHTML = htmlAnalysis;
+
+        rebuildVoxels();
+        renderHighlights();
+        renderManualTags();
+        updateMod3UI();
+    }
+
+    function addBlock(x, y, z, label) {
+        const key = vKey(x, y, z);
+        if (state.voxels.has(key) || y < 0) return;
+
+        const coveredDirs = [];
+        const coveredSet = new Set();
+        const exposedDirs = [];
+
+        DIRS.forEach(function (d) {
+            const nx = x + d.dx, ny = y + d.dy, nz = z + d.dz;
+            if (state.voxels.has(vKey(nx, ny, nz))) {
+                coveredDirs.push(d);
+                coveredSet.add(d.dx + ',' + d.dy + ',' + d.dz);
+            } else {
+                exposedDirs.push(d);
+            }
+        });
+
+        const bType = state.selectedBlock || 'oak';
+        state.voxels.set(key, { x: x, y: y, z: z, blockType: bType });
+
+        // Yeni bloğun kapattığı komşu yüzlerdeki manuel etiketleri temizle
+        coveredDirs.forEach(function (d) {
+            const nx = x + d.dx, ny = y + d.dy, nz = z + d.dz;
+            state.manualTags.delete(fKey(nx, ny, nz, { dx: -d.dx, dy: -d.dy, dz: -d.dz }));
+        });
+
+        // Dengeleyen (0) ve Artıran (+1) yüzleri hesapla
+        const targetBal = Math.min(coveredDirs.length, exposedDirs.length);
+        const faces = [];
+        let balCount = 0;
+
+        exposedDirs.forEach(function (d) {
+            const isOppositeCovered = coveredSet.has((-d.dx) + ',' + (-d.dy) + ',' + (-d.dz));
+            faces.push({ bx: x, by: y, bz: z, dir: d, type: isOppositeCovered ? 'zero' : 'plus1' });
+            if (isOppositeCovered) balCount++;
+        });
+        for (let i = 0; i < faces.length && balCount < targetBal; i++) {
+            if (faces[i].type === 'plus1') { faces[i].type = 'zero'; balCount++; }
+        }
+        const incCount = faces.length - balCount;
+        const deltaArea = exposedDirs.length - coveredDirs.length;
+
+        if (state.highlightPersistence === 'single') {
+            state.autoFaceHighlights.clear();
+            state.autoLostHighlights.clear();
+        } else {
+            pruneStaleHighlights();
+        }
+
+        faces.forEach(function (f) {
+            state.autoFaceHighlights.set(fKey(f.bx, f.by, f.bz, f.dir), f);
+        });
+        coveredDirs.forEach(function (d) {
+            state.autoLostHighlights.set(fKey(x, y, z, d), { bx: x, by: y, bz: z, dir: d, isAdd: true });
+        });
+
+        const off = getCenterOffsets();
+        const bDef = BLOCK_DEFS.find(function (b) { return b.id === bType; });
+        spawnParticles(x - off.ox, y + 0.5, z - off.oz, bDef ? bDef.particleColor : 0xb8844c);
+        playBlockSound('place');
+
+        const netStr = deltaArea > 0 ? '+' + deltaArea + ' br² ARTTI' : (deltaArea === 0 ? 'DEĞİŞMEDİ (ΔAlan = 0)' : deltaArea + ' br² AZALDI');
+        let htmlAnalysis =
+            '<strong class="text-emerald-300">' + (label || '1 küp eklendi') + ':</strong> ' +
+            '<span class="text-rose-400 font-bold">' + coveredDirs.length + ' temas yüzü kapandı (-1)</span>, ' +
+            '<span class="text-sky-400 font-bold">' + balCount + ' karşı yüz dengeledi (0)</span>, ' +
+            '<span class="text-emerald-400 font-bold">' + incCount + ' yeni yüz alanı artırdı (+1)</span> → ' +
+            '<strong class="text-white">Net Alan ' + netStr + '</strong>, Hacim <strong class="text-emerald-400">+1 br³</strong>.';
+
+        if (state.highlightPersistence === 'accumulate') {
+            htmlAnalysis += getAccumulatedSummaryHtml();
+        }
+        if ($('m3-analysis-text')) $('m3-analysis-text').innerHTML = htmlAnalysis;
+
+        rebuildVoxels();
+        renderHighlights();
+        renderManualTags();
+        updateMod3UI();
+    }
+
+    function setExpTool(tool) {
+        state.expTool = tool;
+        if (hoverRemoveMesh) hoverRemoveMesh.visible = false;
+        if (ghostAddMesh) ghostAddMesh.visible = false;
+        if (hoverTagMesh) hoverTagMesh.visible = false;
+
+        if ($('btn-tool-remove')) $('btn-tool-remove').className = tool === 'remove'
+            ? 'bg-rose-600 text-white font-extrabold py-2 rounded-xl text-xs shadow ring-2 ring-rose-300 transition'
+            : 'bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2 rounded-xl text-xs transition';
+        if ($('btn-tool-add')) $('btn-tool-add').className = tool === 'add'
+            ? 'bg-emerald-600 text-white font-extrabold py-2 rounded-xl text-xs shadow ring-2 ring-emerald-300 transition'
+            : 'bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2 rounded-xl text-xs transition';
+        if ($('btn-tool-tag-plus')) $('btn-tool-tag-plus').className = tool === 'tag+1'
+            ? 'bg-emerald-600 text-white font-extrabold py-1.5 rounded-xl text-xs shadow ring-2 ring-emerald-300 transition'
+            : 'bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold py-1.5 rounded-xl text-xs transition';
+        if ($('btn-tool-tag-zero')) $('btn-tool-tag-zero').className = tool === 'tag0'
+            ? 'bg-sky-600 text-white font-extrabold py-1.5 rounded-xl text-xs shadow ring-2 ring-sky-300 transition'
+            : 'bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 font-extrabold py-1.5 rounded-xl text-xs transition';
+        if ($('btn-tool-tag-minus')) $('btn-tool-tag-minus').className = tool === 'tag-1'
+            ? 'bg-rose-600 text-white font-extrabold py-1.5 rounded-xl text-xs shadow ring-2 ring-rose-300 transition'
+            : 'bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 font-extrabold py-1.5 rounded-xl text-xs transition';
+
+        updateHotbarUI();
+    }
+
+    function setHighlightMode(mode) {
+        state.highlightMode = mode;
+        const map = { inc: 'btn-hl-inc', both: 'btn-hl-both', all: 'btn-hl-all' };
+        Object.keys(map).forEach(function (m) {
+            const el = $(map[m]);
+            if (el) {
+                el.className = (m === mode)
+                    ? 'w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-950 transition'
+                    : 'w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 transition';
+            }
+        });
+        renderHighlights();
+    }
+
+    function setHighlightPersistence(mode) {
+        state.highlightPersistence = mode;
+        if ($('btn-persist-single')) $('btn-persist-single').className = mode === 'single'
+            ? 'bg-emerald-600 text-white font-extrabold py-1.5 px-1.5 rounded-xl text-[11px] shadow-sm transition'
+            : 'bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold py-1.5 px-1.5 rounded-xl text-[11px] transition';
+        if ($('btn-persist-acc')) $('btn-persist-acc').className = mode === 'accumulate'
+            ? 'bg-emerald-600 text-white font-extrabold py-1.5 px-1.5 rounded-xl text-[11px] shadow-sm transition'
+            : 'bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold py-1.5 px-1.5 rounded-xl text-[11px] transition';
+    }
+
+    function clearAutoHighlights() {
+        state.autoFaceHighlights.clear();
+        state.autoLostHighlights.clear();
+        renderHighlights();
+        if ($('m3-analysis-text')) {
+            $('m3-analysis-text').innerHTML =
+                'Otomatik yüz vurguları temizlendi. Yeni bir işlem yapmak için bloklara tıklayın.';
+        }
+    }
+
+    // =========================================================================
+    // 7. MOD 4: BİRİM DÖNÜŞÜMLERİ (10x10x10 = 1.000)
+    // =========================================================================
+    function buildMod4() {
+        clearGroup(mod4Group);
+        const frameGeo = new THREE.BoxGeometry(10, 10, 10);
+        const frameLines = new THREE.LineSegments(new THREE.EdgesGeometry(frameGeo), new THREE.LineBasicMaterial({ color: 0x0f172a }));
+        frameLines.position.y = 5;
+        mod4Group.add(frameLines);
+
+        const boxGeo = new THREE.BoxGeometry(0.92, 0.92, 0.92);
+        const mat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 });
+        mod4Instanced = new THREE.InstancedMesh(boxGeo, mat, 1000);
+        const dummy = new THREE.Object3D();
+        let idx = 0;
+        for (let y = 0; y < 10; y++) {
+            for (let z = 0; z < 10; z++) {
+                for (let x = 0; x < 10; x++) {
+                    dummy.position.set(x - 4.5, y + 0.5, z - 4.5);
+                    dummy.updateMatrix();
+                    mod4Instanced.setMatrixAt(idx++, dummy.matrix);
+                }
+            }
+        }
+        mod4Instanced.instanceMatrix.needsUpdate = true;
+        setConvStep(state.convStep);
+        mod4Group.add(mod4Instanced);
+    }
+
+    function setConvStep(step) {
+        state.convStep = step;
+        const counts = { 1: 1, 2: 10, 3: 100, 4: 1000 };
+        state.convAnimCount = step === 4 ? 100 : counts[step];
+        if (mod4Instanced) mod4Instanced.count = state.convAnimCount;
+        [1, 2, 3, 4].forEach(function (s) {
+            const el = $('btn-c-step' + s);
+            if (el) {
+                el.className = s === step
+                    ? 'bg-blue-600 text-white font-extrabold py-2 rounded-xl text-[11px] shadow transition'
+                    : 'bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-2 rounded-xl text-[11px] transition';
+            }
+        });
+    }
+
+    function updateConverter() {
+        if (!$('conv-input') || !$('conv-from') || !$('conv-to') || !$('conv-result-box')) return;
+        const val = parseFloat($('conv-input').value) || 0;
+        const from = parseInt($('conv-from').value, 10);
+        const to = parseInt($('conv-to').value, 10);
+        const diff = to - from;
+        const res = val * Math.pow(1000, diff);
+        const formatted = Number(res.toPrecision(10)).toLocaleString('tr-TR', { maximumFractionDigits: 9 });
+        const stepDesc = diff === 0
+            ? 'Aynı birim (değişmez)'
+            : diff > 0
+                ? diff + ' basamak aşağı → × 1.000' + (diff > 1 ? '^' + diff : '')
+                : Math.abs(diff) + ' basamak yukarı → ÷ 1.000' + (Math.abs(diff) > 1 ? '^' + Math.abs(diff) : '');
+        $('conv-result-box').innerHTML =
+            '<div class="text-sm font-black text-blue-900">' + val.toLocaleString('tr-TR') + ' ' + UNIT_NAMES[from] + ' = ' + formatted + ' ' + UNIT_NAMES[to] + '</div>' +
+            '<div class="text-[11px] text-blue-700 mt-0.5">' + stepDesc + '</div>';
+    }
+
+    function generateQuiz() {
+        const from = Math.floor(Math.random() * 4);
+        let to = from + (Math.random() < 0.5 ? 1 : -1);
+        if (to < 0) to = 1;
+        if (to > 3) to = 2;
+        const diff = to - from;
+        const baseVals = diff > 0 ? [1, 2, 3, 4, 5, 0.5, 2.5] : [1000, 2000, 3500, 5000, 500];
+        const val = baseVals[Math.floor(Math.random() * baseVals.length)];
+        const ans = val * Math.pow(1000, diff);
+        state.quiz = { val: val, from: from, to: to, ans: ans, answered: false };
+        if ($('quiz-question')) $('quiz-question').textContent = val.toLocaleString('tr-TR') + ' ' + UNIT_NAMES[from] + ' = ? ' + UNIT_NAMES[to];
+        if ($('quiz-answer')) $('quiz-answer').value = '';
+        if ($('quiz-feedback')) $('quiz-feedback').classList.add('hidden');
+    }
+
+    function checkQuiz() {
+        const fb = $('quiz-feedback');
+        if (!fb) return;
+        fb.classList.remove('hidden');
+        const q = state.quiz;
+        const op = q.to > q.from ? '× 1.000' : '÷ 1.000';
+        const userVal = parseFloat($('quiz-answer').value);
+        if (isNaN(userVal)) {
+            fb.className = 'text-xs font-bold p-2 rounded-xl bg-amber-100 text-amber-900';
+            fb.textContent = 'Lütfen bir sayı girin.';
+            return;
+        }
+        if (Math.abs(userVal - q.ans) < 1e-6) {
+            if (!q.answered) {
+                state.quizScore++;
+                if ($('quiz-score')) $('quiz-score').textContent = 'Skor: ' + state.quizScore;
+                q.answered = true;
+            }
+            fb.className = 'text-xs font-bold p-2 rounded-xl bg-emerald-100 text-emerald-900';
+            fb.textContent = '✅ Doğru! ' + q.val.toLocaleString('tr-TR') + ' ' + op + ' = ' + q.ans.toLocaleString('tr-TR') + ' ' + UNIT_NAMES[q.to];
+        } else {
+            fb.className = 'text-xs font-bold p-2 rounded-xl bg-rose-100 text-rose-900';
+            fb.textContent = '❌ Yanlış. Doğrusu: ' + q.val.toLocaleString('tr-TR') + ' ' + op + ' = ' + q.ans.toLocaleString('tr-TR') + ' ' + UNIT_NAMES[q.to];
+        }
+    }
+
+    // =========================================================================
+    // 8. SEKME GEÇİŞİ, KAMERA VE ETKİLEŞİMLER
+    // =========================================================================
+    function updateSceneBadge() {
+        const t = $('badge-title');
+        const d = $('badge-dims');
+        if (!t || !d) return;
+        if (state.mode === 1) {
+            t.textContent = 'Mod 1: Yüzey Alanı & Açınım';
+            d.textContent = state.a + ' × ' + state.b + ' × ' + state.c + ' Prizma';
+        } else if (state.mode === 2) {
+            t.textContent = 'Mod 2: Hacim & Birim Küpler';
+            d.textContent = state.a + ' × ' + state.b + ' × ' + state.c + ' • ' + state.filledCubes + '/' + (state.a * state.b * state.c) + ' br³';
+        } else if (state.mode === 3) {
+            if (state.expTool === 'tag+1') t.textContent = '🏷️ +1 Etiketi Basma Modu — Yüzeye tıklayın';
+            else if (state.expTool === 'tag0') t.textContent = '🏷️ 0 Etiketi Basma Modu — Yüzeye tıklayın';
+            else if (state.expTool === 'tag-1') t.textContent = '🏷️ -1 Etiketi Basma Modu — Yüzeye tıklayın';
+            else t.textContent = 'Mod 3: Minecraft Küp Deneyi';
+            d.textContent = state.m3Preset === 'house'
+                ? '🏠 Örnek Minecraft Evi • ' + state.voxels.size + ' br³'
+                : state.m3DimX + '×' + state.m3DimZ + '×' + state.m3DimY + ' (Y:' + state.m3DimY + ') • ' + state.voxels.size + ' br³';
+        } else {
+            t.textContent = 'Mod 4: Birim Dönüşümleri';
+            d.textContent = '10 × 10 × 10 = 1.000 Birim Küp';
+        }
+    }
+
+    function resetCamera() {
+        if (state.mode === 4) {
+            camCtrl.target.set(0, 5, 0);
+            camCtrl.theta = 0.75; camCtrl.phi = 1.05; camCtrl.radius = 25;
+        } else if (state.mode === 3) {
+            if (state.m3Preset === 'house') {
+                camCtrl.target.set(0, 3, 0);
+                camCtrl.theta = 0.72; camCtrl.phi = 1.08; camCtrl.radius = 17.5;
+            } else {
+                const maxD = Math.max(state.m3DimX, state.m3DimY, state.m3DimZ);
+                camCtrl.target.set(0, state.m3DimY / 2, 0);
+                camCtrl.theta = 0.75; camCtrl.phi = 1.05; camCtrl.radius = maxD * 2.1 + 4;
+            }
+        } else {
+            const maxD = Math.max(state.a, state.b, state.c);
+            camCtrl.target.set(0, state.c / 2, 0);
+            camCtrl.theta = 0.75; camCtrl.phi = 1.02; camCtrl.radius = maxD * 2.1 + 4;
+        }
+        updateCameraFromSpherical();
+    }
+
+    function switchMode(newMode) {
+        state.mode = newMode;
+        [1, 2, 3, 4].forEach(function (m) {
+            const panel = $('panel-mod' + m);
+            if (panel) panel.classList.toggle('hidden', m !== newMode);
+            const tab = $('tab-mod' + m);
+            if (tab) {
+                tab.classList.toggle('tab-active', m === newMode);
+                tab.classList.toggle('tab-inactive', m !== newMode);
+            }
+        });
+        mod1Group.visible = newMode === 1;
+        mod2Group.visible = newMode === 2;
+        mod3Group.visible = newMode === 3;
+        mod4Group.visible = newMode === 4;
+        cloudGroup.visible = newMode === 3;
+        scene.background = new THREE.Color(newMode === 3 ? 0xbfe6ff : 0xf1f5f9);
+        if ($('mc-hotbar-wrapper')) $('mc-hotbar-wrapper').classList.toggle('hidden', newMode !== 3);
+        if ($('scene-hint')) $('scene-hint').classList.toggle('hidden', newMode === 3);
+        updateSceneBadge();
+        resetCamera();
+    }
+
+    function panCamera(dx, dy) {
+        const panSpeed = camCtrl.radius * 0.0015;
+        const right = new THREE.Vector3();
+        const up = new THREE.Vector3();
+        camera.matrix.extractBasis(right, up, new THREE.Vector3());
+        camCtrl.target.addScaledVector(right, -dx * panSpeed);
+        camCtrl.target.addScaledVector(up, dy * panSpeed);
+        updateCameraFromSpherical();
+    }
+
+    function bindCanvasInteractions() {
+        const dom = renderer.domElement;
+        dom.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+        dom.addEventListener('pointerdown', function (e) {
+            if (!e.isPrimary) return;
+            camCtrl.isDown = true;
+            camCtrl.downX = camCtrl.lastX = e.clientX;
+            camCtrl.downY = camCtrl.lastY = e.clientY;
+            camCtrl.mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+            if (dom.setPointerCapture) { try { dom.setPointerCapture(e.pointerId); } catch (err) {} }
+        });
+
+        dom.addEventListener('pointermove', function (e) {
+            if (!e.isPrimary) return;
+            if (camCtrl.isDown) {
+                const dx = e.clientX - camCtrl.lastX;
+                const dy = e.clientY - camCtrl.lastY;
+                camCtrl.lastX = e.clientX;
+                camCtrl.lastY = e.clientY;
+
+                if (camCtrl.mode === 'orbit') {
+                    camCtrl.theta -= dx * 0.008;
+                    camCtrl.phi -= dy * 0.008;
+                    updateCameraFromSpherical();
+                } else {
+                    panCamera(dx, dy);
+                }
+                return;
+            }
+            if (state.mode !== 3) return;
+            const hit = getPointerHit(e.clientX, e.clientY);
+            if (!hit) {
+                hoverRemoveMesh.visible = false;
+                ghostAddMesh.visible = false;
+                hoverTagMesh.visible = false;
+                return;
+            }
+            const u = hit.object.userData;
+            const off = getCenterOffsets();
+            if (state.expTool === 'remove') {
+                ghostAddMesh.visible = false;
+                hoverTagMesh.visible = false;
+                hoverRemoveMesh.position.set(u.vx - off.ox, u.vy + 0.5, u.vz - off.oz);
+                hoverRemoveMesh.visible = true;
+            } else if (state.expTool === 'add') {
+                hoverRemoveMesh.visible = false;
+                hoverTagMesh.visible = false;
+                const n = hit.face.normal;
+                const nx = u.vx + Math.round(n.x), ny = u.vy + Math.round(n.y), nz = u.vz + Math.round(n.z);
+                if (ny >= 0 && !state.voxels.has(vKey(nx, ny, nz))) {
+                    ghostAddMesh.position.set(nx - off.ox, ny + 0.5, nz - off.oz);
+                    ghostAddMesh.visible = true;
+                } else {
+                    ghostAddMesh.visible = false;
+                }
+            } else if (state.expTool.indexOf('tag') === 0) {
+                hoverRemoveMesh.visible = false;
+                ghostAddMesh.visible = false;
+                const n = hit.face.normal;
+                const dx = Math.round(n.x), dy = Math.round(n.y), dz = Math.round(n.z);
+                hoverTagMesh.position.set(
+                    u.vx - off.ox + dx * 0.522,
+                    u.vy + 0.5 + dy * 0.522,
+                    u.vz - off.oz + dz * 0.522
+                );
+                hoverTagMesh.rotation.set(0, 0, 0);
+                if (dx === 1) hoverTagMesh.rotation.y = Math.PI / 2;
+                else if (dx === -1) hoverTagMesh.rotation.y = -Math.PI / 2;
+                else if (dy === 1) hoverTagMesh.rotation.x = -Math.PI / 2;
+                else if (dy === -1) hoverTagMesh.rotation.x = Math.PI / 2;
+                else if (dz === -1) hoverTagMesh.rotation.y = Math.PI;
+                hoverTagMesh.material.color.setHex(
+                    state.expTool === 'tag+1' ? 0x10b981 : state.expTool === 'tag0' ? 0x0ea5e9 : 0xef4444
+                );
+                hoverTagMesh.visible = true;
+            }
+        });
+
+        dom.addEventListener('pointerup', function (e) {
+            if (!e.isPrimary) return;
+            const dist = Math.hypot(e.clientX - camCtrl.downX, e.clientY - camCtrl.downY);
+            const wasLeft = (e.button === 0 || e.pointerType === 'touch');
+            const wasDown = camCtrl.isDown;
+            camCtrl.isDown = false;
+            if (state.mode === 3 && wasDown && wasLeft && dist < 6) {
+                const hit = getPointerHit(e.clientX, e.clientY);
+                if (!hit) return;
+                const u = hit.object.userData;
+                if (state.expTool === 'remove') {
+                    removeBlock(u.vx, u.vy, u.vz);
+                } else if (state.expTool === 'add') {
+                    const n = hit.face.normal;
+                    addBlock(u.vx + Math.round(n.x), u.vy + Math.round(n.y), u.vz + Math.round(n.z));
+                } else if (state.expTool.indexOf('tag') === 0) {
+                    const n = hit.face.normal;
+                    const dir = { dx: Math.round(n.x), dy: Math.round(n.y), dz: Math.round(n.z) };
+                    const tagVal = state.expTool === 'tag+1' ? '+1' : (state.expTool === 'tag0' ? '0' : '-1');
+                    toggleManualTag(u.vx, u.vy, u.vz, dir, tagVal);
+                }
+            }
+        });
+
+        dom.addEventListener('pointercancel', function () {
+            camCtrl.isDown = false;
+        });
+
+        dom.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            camCtrl.radius *= (1 + e.deltaY * 0.001);
+            updateCameraFromSpherical();
+        }, { passive: false });
+
+        // İki parmakla yakınlaştırma (pinch) ve kaydırma (pan)
+        dom.addEventListener('touchstart', function (e) {
+            if (e.touches.length === 2) {
+                camCtrl.isDown = false;
+                camCtrl.pinchDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                camCtrl.lastTwoMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                camCtrl.lastTwoMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            }
+        }, { passive: true });
+
+        dom.addEventListener('touchmove', function (e) {
+            if (e.touches.length === 2) {
+                const d = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                if (camCtrl.pinchDist > 0) {
+                    camCtrl.radius *= (camCtrl.pinchDist / d);
+                    panCamera(midX - camCtrl.lastTwoMidX, midY - camCtrl.lastTwoMidY);
+                }
+                camCtrl.pinchDist = d;
+                camCtrl.lastTwoMidX = midX;
+                camCtrl.lastTwoMidY = midY;
+            }
+        }, { passive: true });
+    }
+
+    function bindUIEvents() {
+        [1, 2, 3, 4].forEach(function (m) {
+            const tab = $('tab-mod' + m);
+            if (tab) tab.addEventListener('click', function () { switchMode(m); });
+        });
+        if ($('btn-reset-cam')) $('btn-reset-cam').addEventListener('click', resetCamera);
+        if ($('btn-sound-toggle')) $('btn-sound-toggle').addEventListener('click', function () {
+            state.soundEnabled = !state.soundEnabled;
+            if ($('sound-icon')) $('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        });
+
+        function syncDims(src) {
+            state.a = parseInt($('slider-' + src + '-a').value, 10);
+            state.b = parseInt($('slider-' + src + '-b').value, 10);
+            state.c = parseInt($('slider-' + src + '-c').value, 10);
+            ['m1', 'm2'].forEach(function (p) {
+                if ($('slider-' + p + '-a')) $('slider-' + p + '-a').value = state.a;
+                if ($('slider-' + p + '-b')) $('slider-' + p + '-b').value = state.b;
+                if ($('slider-' + p + '-c')) $('slider-' + p + '-c').value = state.c;
+                if ($('val-' + p + '-a')) $('val-' + p + '-a').textContent = state.a + ' br';
+                if ($('val-' + p + '-b')) $('val-' + p + '-b').textContent = state.b + ' br';
+                if ($('val-' + p + '-c')) $('val-' + p + '-c').textContent = state.c + ' br';
+            });
+            state.filledCubes = Math.min(state.filledCubes, state.a * state.b * state.c);
+            buildMod1();
+            buildMod2();
+        }
+        ['a', 'b', 'c'].forEach(function (k) {
+            if ($('slider-m1-' + k)) $('slider-m1-' + k).addEventListener('input', function () { syncDims('m1'); });
+            if ($('slider-m2-' + k)) $('slider-m2-' + k).addEventListener('input', function () { syncDims('m2'); });
+        });
+
+        // Mod 1
+        if ($('slider-unfold')) $('slider-unfold').addEventListener('input', function (e) {
+            state.isUnfoldingAnim = false;
+            state.unfold = parseInt(e.target.value, 10) / 100;
+            if ($('val-unfold')) $('val-unfold').textContent = '%' + e.target.value;
+            applyUnfold();
+        });
+        if ($('btn-toggle-unfold')) $('btn-toggle-unfold').addEventListener('click', function () {
+            state.unfoldTarget = state.unfold < 0.5 ? 1 : 0;
+            state.isUnfoldingAnim = true;
+        });
+
+        // Mod 2
+        if ($('btn-m2-cube')) $('btn-m2-cube').addEventListener('click', function () { state.filledCubes = Math.min(state.a * state.b * state.c, state.filledCubes + 1); buildMod2(); });
+        if ($('btn-m2-row')) $('btn-m2-row').addEventListener('click', function () { state.filledCubes = Math.min(state.a * state.b * state.c, state.filledCubes + state.a); buildMod2(); });
+        if ($('btn-m2-layer')) $('btn-m2-layer').addEventListener('click', function () { state.filledCubes = Math.min(state.a * state.b * state.c, state.filledCubes + state.a * state.b); buildMod2(); });
+        if ($('btn-m2-fill')) $('btn-m2-fill').addEventListener('click', function () { state.filledCubes = state.a * state.b * state.c; buildMod2(); });
+        if ($('btn-m2-clear')) $('btn-m2-clear').addEventListener('click', function () { state.filledCubes = 0; buildMod2(); });
+        if ($('toggle-m2-explode')) $('toggle-m2-explode').addEventListener('change', function (e) { state.explodeMod2 = e.target.checked; buildMod2(); });
+        if ($('toggle-m2-xray')) $('toggle-m2-xray').addEventListener('change', function (e) { state.xrayMod2 = e.target.checked; buildMod2(); });
+        if ($('btn-m2-transfer')) $('btn-m2-transfer').addEventListener('click', function () {
+            const vol = state.filledCubes > 0 ? state.filledCubes : state.a * state.b * state.c;
+            if ($('conv-input')) $('conv-input').value = vol;
+            updateConverter();
+            switchMode(4);
+        });
+
+        // Mod 3
+        if ($('btn-hl-inc')) $('btn-hl-inc').addEventListener('click', function () { setHighlightMode('inc'); });
+        if ($('btn-hl-both')) $('btn-hl-both').addEventListener('click', function () { setHighlightMode('both'); });
+        if ($('btn-hl-all')) $('btn-hl-all').addEventListener('click', function () { setHighlightMode('all'); });
+        if ($('btn-persist-single')) $('btn-persist-single').addEventListener('click', function () { setHighlightPersistence('single'); });
+        if ($('btn-persist-acc')) $('btn-persist-acc').addEventListener('click', function () { setHighlightPersistence('accumulate'); });
+        if ($('btn-clear-auto-hl')) $('btn-clear-auto-hl').addEventListener('click', clearAutoHighlights);
+        if ($('toggle-ghost-lost')) $('toggle-ghost-lost').addEventListener('change', function (e) {
+            state.showLostGhost = e.target.checked;
+            renderHighlights();
+        });
+
+        ['x', 'y', 'z'].forEach(function (ax) {
+            if ($('slider-m3-' + ax)) {
+                $('slider-m3-' + ax).addEventListener('input', function (e) {
+                    if ($('val-m3-' + ax)) $('val-m3-' + ax).textContent = e.target.value;
+                });
+            }
+        });
+        if ($('btn-m3-custom')) $('btn-m3-custom').addEventListener('click', function () {
+            resetMod3Prism(
+                parseInt($('slider-m3-x').value, 10),
+                parseInt($('slider-m3-y').value, 10),
+                parseInt($('slider-m3-z').value, 10)
+            );
+        });
+        if ($('btn-preset-house')) $('btn-preset-house').addEventListener('click', loadMinecraftHouse);
+        if ($('btn-preset-333')) $('btn-preset-333').addEventListener('click', function () { resetMod3Prism(3, 3, 3); });
+        if ($('btn-preset-444')) $('btn-preset-444').addEventListener('click', function () { resetMod3Prism(4, 4, 4); });
+        if ($('btn-preset-683')) $('btn-preset-683').addEventListener('click', function () { resetMod3Prism(6, 3, 8); });
+
+        if ($('btn-tool-remove')) $('btn-tool-remove').addEventListener('click', function () { setExpTool('remove'); });
+        if ($('btn-tool-add')) $('btn-tool-add').addEventListener('click', function () { setExpTool('add'); });
+        if ($('btn-tool-tag-plus')) $('btn-tool-tag-plus').addEventListener('click', function () { setExpTool('tag+1'); });
+        if ($('btn-tool-tag-zero')) $('btn-tool-tag-zero').addEventListener('click', function () { setExpTool('tag0'); });
+        if ($('btn-tool-tag-minus')) $('btn-tool-tag-minus').addEventListener('click', function () { setExpTool('tag-1'); });
+        if ($('btn-clear-manual-tags')) $('btn-clear-manual-tags').addEventListener('click', function () {
+            state.manualTags.clear();
+            renderManualTags();
+        });
+        if ($('hotbar-tool-remove')) $('hotbar-tool-remove').addEventListener('click', function () { setExpTool('remove'); });
+
+        if ($('btn-exp-corner')) $('btn-exp-corner').addEventListener('click', function () { resetMod3Prism(3, 3, 3); removeBlock(2, 2, 2, 'Köşeden 1 küp çıkarıldı'); });
+        if ($('btn-exp-edge')) $('btn-exp-edge').addEventListener('click', function () { resetMod3Prism(3, 3, 3); removeBlock(1, 2, 2, 'Ayrıt ortasından 1 küp çıkarıldı'); });
+        if ($('btn-exp-face')) $('btn-exp-face').addEventListener('click', function () { resetMod3Prism(3, 3, 3); removeBlock(1, 2, 1, 'Üst yüzey ortasından 1 küp çıkarıldı'); });
+        if ($('btn-exp-add')) $('btn-exp-add').addEventListener('click', function () {
+            resetMod3Prism(3, 3, 3);
+            state.selectedBlock = 'gold';
+            updateHotbarUI();
+            addBlock(1, 3, 1, 'Üst yüzeye 1 küp eklendi');
+        });
+
+        window.addEventListener('keydown', function (e) {
+            if (state.mode !== 3) return;
+            if (document.activeElement && ['INPUT', 'SELECT', 'TEXTAREA'].indexOf(document.activeElement.tagName) !== -1) return;
+            if (e.key === '0' || e.key === 'x' || e.key === 'X') {
+                setExpTool('remove');
+                return;
+            }
+            const num = parseInt(e.key, 10);
+            if (num >= 1 && num <= BLOCK_DEFS.length) {
+                state.selectedBlock = BLOCK_DEFS[num - 1].id;
+                setExpTool('add');
+            }
+        });
+
+        // Mod 4
+        [1, 2, 3, 4].forEach(function (s) {
+            if ($('btn-c-step' + s)) $('btn-c-step' + s).addEventListener('click', function () { setConvStep(s); });
+        });
+        if ($('conv-input')) $('conv-input').addEventListener('input', updateConverter);
+        if ($('conv-from')) $('conv-from').addEventListener('change', updateConverter);
+        if ($('conv-to')) $('conv-to').addEventListener('change', updateConverter);
+        if ($('btn-quiz-new')) $('btn-quiz-new').addEventListener('click', generateQuiz);
+        if ($('btn-quiz-check')) $('btn-quiz-check').addEventListener('click', checkQuiz);
+    }
+
+    // =========================================================================
+    // 9. ANİMASYON DÖNGÜSÜ VE BAŞLATMA
+    // =========================================================================
+    function animate() {
+        requestAnimationFrame(animate);
+        syncRendererSize();
+
+        if (state.isUnfoldingAnim) {
+            const diff = state.unfoldTarget - state.unfold;
+            if (Math.abs(diff) < 0.01) {
+                state.unfold = state.unfoldTarget;
+                state.isUnfoldingAnim = false;
+            } else {
+                state.unfold += diff * 0.12;
+            }
+            const pct = Math.round(state.unfold * 100);
+            if ($('slider-unfold')) $('slider-unfold').value = pct;
+            if ($('val-unfold')) $('val-unfold').textContent = '%' + pct;
+            applyUnfold();
+        }
+
+        if (state.mode === 4 && state.convStep === 4 && state.convAnimCount < 1000) {
+            state.convAnimCount = Math.min(1000, state.convAnimCount + 18);
+            if (mod4Instanced) mod4Instanced.count = state.convAnimCount;
+        }
+
+        for (let i = activeParticles.length - 1; i >= 0; i--) {
+            const p = activeParticles[i];
+            p.position.x += p.userData.vx;
+            p.position.y += p.userData.vy;
+            p.position.z += p.userData.vz;
+            p.userData.vy -= 0.012;
+            p.userData.life -= 0.038;
+            p.scale.setScalar(Math.max(0.01, p.userData.life));
+            if (p.userData.life <= 0) {
+                particleGroup.remove(p);
+                p.geometry.dispose();
+                p.material.dispose();
+                activeParticles.splice(i, 1);
+            }
+        }
+
+        renderer.render(scene, camera);
+    }
+
+    function initApp() {
+        if (typeof THREE === 'undefined') {
+            if ($('stage-wrap')) {
+                $('stage-wrap').innerHTML = '<div class="p-6 text-rose-700 font-bold">Three.js yüklenemedi. Lütfen internet bağlantınızı kontrol edip sayfayı yenileyin.</div>';
+            }
+            return;
+        }
+        stageWrap = $('stage-wrap');
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xbfe6ff);
+
+        camera = new THREE.PerspectiveCamera(45, 1, 0.1, 250);
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        stageWrap.insertBefore(renderer.domElement, stageWrap.firstChild);
+
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(syncRendererSize).observe(stageWrap);
+        }
+        window.addEventListener('resize', syncRendererSize);
+        syncRendererSize();
+
+        // Işıklar
+        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+        const dl1 = new THREE.DirectionalLight(0xffffff, 0.75);
+        dl1.position.set(14, 24, 16);
+        scene.add(dl1);
+        const dl2 = new THREE.DirectionalLight(0xe0f2fe, 0.35);
+        dl2.position.set(-14, 10, -12);
+        scene.add(dl2);
+
+        // Zemin Izgarası & Bulutlar
+        const grid = new THREE.GridHelper(28, 28, 0x64748b, 0x94a3b8);
+        grid.position.y = -0.02;
+        scene.add(grid);
+
+        cloudGroup = new THREE.Group();
+        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.85 });
+        [[-9, 13, -11, 6, 1, 3], [8, 14, -9, 7, 1, 4], [0, 15, -16, 8, 1, 3], [-13, 12, 4, 5, 1, 3]].forEach(function (c) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(c[3], c[4], c[5]), cloudMat);
+            m.position.set(c[0], c[1], c[2]);
+            cloudGroup.add(m);
+        });
+        scene.add(cloudGroup);
+
+        mod1Group = new THREE.Group();
+        mod2Group = new THREE.Group();
+        mod3Group = new THREE.Group();
+        mod4Group = new THREE.Group();
+        voxelGroup = new THREE.Group();
+        highlightGroup = new THREE.Group();
+        manualTagGroup = new THREE.Group();
+        particleGroup = new THREE.Group();
+        mod3Group.add(voxelGroup, highlightGroup, manualTagGroup, particleGroup);
+        scene.add(mod1Group, mod2Group, mod3Group, mod4Group);
+
+        // Hover önizleme kafesleri
+        hoverRemoveMesh = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(1.03, 1.03, 1.03)),
+            new THREE.LineBasicMaterial({ color: 0xef4444 })
+        );
+        hoverRemoveMesh.visible = false;
+        mod3Group.add(hoverRemoveMesh);
+
+        ghostAddMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(0.99, 0.99, 0.99),
+            new THREE.MeshStandardMaterial({ color: 0x22c55e, transparent: true, opacity: 0.4 })
+        );
+        ghostAddMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01, 1.01, 1.01)), new THREE.LineBasicMaterial({ color: 0xffffff })));
+        ghostAddMesh.visible = false;
+        mod3Group.add(ghostAddMesh);
+
+        hoverTagMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.94, 0.94),
+            new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+        );
+        hoverTagMesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.96, 0.96)), new THREE.LineBasicMaterial({ color: 0xffffff })));
+        hoverTagMesh.visible = false;
+        mod3Group.add(hoverTagMesh);
+
+        initTextures();
+        bindCanvasInteractions();
+        bindUIEvents();
+        buildMod1();
+        buildMod2();
+        loadMinecraftHouse();
+        buildMod4();
+        updateConverter();
+        generateQuiz();
+        switchMode(3);
+
+        renderer.render(scene, camera);
+        animate();
+    }
+
+    if (document.readyState === 'complete') {
+        initApp();
+    } else {
+        window.addEventListener('load', initApp);
+    }
+})();
+</script>
+</body>
+</html>
